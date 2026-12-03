@@ -27,6 +27,16 @@ public class PedidoVenda
     public int QtdItens { get; set; } = 0;
 
     /// <summary>
+    /// Soma total de descontos (itens + desconto geral) para exibição em resumo/consulta.
+    /// </summary>
+    public decimal DescontoTotal => Math.Round((Itens?.Sum(i => i.Desconto) ?? 0m) + Desconto, 2);
+
+    /// <summary>
+    /// Soma total de acréscimos (itens + acréscimo geral) para exibição em resumo/consulta.
+    /// </summary>
+    public decimal AcrescimoGeral => Math.Round((Itens?.Sum(i => i.Acrescimo) ?? 0m) + Acrescimo, 2);
+
+    /// <summary>
     /// Status: 'P' = Pré-Venda / Pedido de Venda (Padrão), 'O' = Orçamento, 'V' / 'F' = Venda Efetivada / Finalizada
     /// </summary>
     public string Status { get; set; } = "P";
@@ -137,8 +147,8 @@ public class PedidoVenda
     /// Situação operacional conforme regra do ERP CompuServe:
     /// - CONCLUIDA: Venda concretizada pelo caixa (Status 'V' ou Venda=1).
     /// - CANCELADA: Pedido/Orçamento cancelado.
-    /// - FECHADA: Pré-Venda com formas de pagamento registradas (Entrada > 0, Faturado > 0 ou VlPago > 0).
-    /// - FECHADO: Orçamento com formas de pagamento registradas (Entrada > 0, Faturado > 0 ou VlPago > 0).
+    /// - FECHADA: Pré-Venda com formas de pagamento registradas (Entrada > 0, Faturado > 0 ou Pagamentos lançados).
+    /// - FECHADO: Orçamento com formas de pagamento registradas (Entrada > 0, Faturado > 0 ou Pagamentos lançados).
     /// - PENDENTE: Orçamento ou Pré-Venda ativo aguardando faturamento/aprovação no caixa sem quitação.
     /// </summary>
     public string SituacaoDescricao
@@ -148,7 +158,7 @@ public class PedidoVenda
             if (Cancelada == 1 || Status == "C") return "CANCELADA";
             if (Status == "V" || Venda == 1) return "CONCLUIDA";
 
-            bool temPagamento = (Entrada > 0 || Faturado > 0 || VlPago > 0 || (Pagamentos != null && Pagamentos.Count > 0)) && Total > 0;
+            bool temPagamento = (Entrada > 0 || Faturado > 0 || (Pagamentos != null && Pagamentos.Count > 0)) && Total > 0;
             if (temPagamento)
             {
                 return Status == "P" ? "FECHADA" : "FECHADO";

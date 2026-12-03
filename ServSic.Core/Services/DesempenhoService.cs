@@ -112,7 +112,15 @@ public class DesempenhoService
                 ta.Status,
                 ta.Venda,
                 ta.Cancelada,
-                ISNULL(ta.TOTAL, 0) as Total,
+                CASE
+                    WHEN ISNULL(ta.SUBTOTAL, 0) = 0 THEN
+                        CASE
+                            WHEN ISNULL(ta.Vlpago, 0) > 0 THEN ta.Vlpago
+                            WHEN ISNULL(ta.TOTAL, 0) - ISNULL(ta.DESCONTO, 0) + ISNULL(ta.ACRESCIMO, 0) < 0 THEN 0
+                            ELSE ISNULL(ta.TOTAL, 0) - ISNULL(ta.DESCONTO, 0) + ISNULL(ta.ACRESCIMO, 0)
+                        END
+                    ELSE ISNULL(ta.TOTAL, 0)
+                END as Total,
                 ISNULL(ta.SUBTOTAL, 0) as Subtotal,
                 ISNULL(ta.DESCONTO, 0) as Desconto,
                 ISNULL(ta.QtdItens, 0) as QtdItens

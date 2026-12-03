@@ -67,13 +67,17 @@ public class PedidoCabService
         try
         {
             using var conn = DbConnectionFactory.CreateConnection();
-            return await conn.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            var pedido = await conn.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            NormalizarTotaisLeitura(pedido);
+            return pedido;
         }
         catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 207 || ex.Message.Contains("LkEnderecoCli", StringComparison.OrdinalIgnoreCase))
         {
             await DatabaseMigrationService.ExecutarMigracaoAsync(forcar: true);
             using var connRetry = DbConnectionFactory.CreateConnection();
-            return await connRetry.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            var pedido = await connRetry.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            NormalizarTotaisLeitura(pedido);
+            return pedido;
         }
     }
 
@@ -187,8 +191,28 @@ public class PedidoCabService
             WHERE {whereSql}
             ORDER BY ta.Data DESC, ta.Controle DESC";
 
-        var list = await conn.QueryAsync<PedidoVenda>(sql, parameters);
-        return list.ToList();
+        var list = (await conn.QueryAsync<PedidoVenda>(sql, parameters)).ToList();
+        foreach (var item in list)
+        {
+            NormalizarTotaisLeitura(item);
+        }
+        return list;
+    }
+
+    private static void NormalizarTotaisLeitura(PedidoVenda? pedido)
+    {
+        if (pedido == null) return;
+
+        // Padrão ERP (SUBTOTAL = 0): TabEst3A.TOTAL guarda o subtotal líquido dos itens
+        // e TabEst3A.Vlpago guarda o valor final a pagar (TOTAL - DESCONTO + ACRESCIMO).
+        if (pedido.Subtotal == 0m)
+        {
+            decimal totalFinal = pedido.VlPago > 0m
+                ? pedido.VlPago
+                : Math.Max(0m, pedido.Total - pedido.Desconto + pedido.Acrescimo);
+
+            pedido.Total = Math.Round(totalFinal, 2);
+        }
     }
 
     public async Task<int> SalvarCabecalhoAsync(PedidoVenda pedido, IDbConnection conn, IDbTransaction trans)
@@ -405,7 +429,7 @@ public class PedidoCabService
 
             if (jaExistePK > 0)
             {
-                await conn.ExecuteAsync(sqlUpdateA, pedido, transaction: trans);
+                await conn.ExecuteAsync(sqlUpdateA, CriarParametrosCabecalho(pedido), transaction: trans);
                 return pedido.Controle;
             }
 
@@ -424,7 +448,7 @@ public class PedidoCabService
                     ISNULL(@DataEntrega, GETDATE()), @LkEnderecoCli, @LkEntregador, @LkEntregaTx, @VlEntregaTx
                 );";
 
-            await conn.ExecuteAsync(sqlInsertA, pedido, transaction: trans);
+            await conn.ExecuteAsync(sqlInsertA, CriarParametrosCabecalho(pedido), transaction: trans);
         }
         else
         {
@@ -433,10 +457,34 @@ public class PedidoCabService
                 pedido.Codigo = pedido.LkCliente.Value.ToString("D6");
             }
 
-            await conn.ExecuteAsync(sqlUpdateA, pedido, transaction: trans);
+            await conn.ExecuteAsync(sqlUpdateA, CriarParametrosCabecalho(pedido), transaction: trans);
         }
 
         return pedido.Controle;
+    }
+
+    /// <summary>
+    /// Mapeia o cabeçalho em memória para o padrão exato da TabEst3A do ERP legado:
+    /// - TOTAL = soma dos totais líquidos dos itens (SUM(TabEst3B.Total))
+    /// - DESCONTO = desconto geral no pé da nota
+    /// - ACRESCIMO = acréscimo geral no pé da nota
+    /// - SUBTOTAL = 0 (não utilizado pelo ERP)
+    /// - Vlpago = valor final a pagar (TOTAL - DESCONTO + ACRESCIMO)
+    /// </summary>
+    private static DynamicParameters CriarParametrosCabecalho(PedidoVenda pedido)
+    {
+        decimal totalItens = (pedido.Itens != null && pedido.Itens.Count > 0)
+            ? Math.Round(pedido.Itens.Sum(i => i.Total), 2)
+            : Math.Round(pedido.Total + pedido.Desconto - pedido.Acrescimo, 2);
+
+        decimal vlPagoFinal = Math.Round(pedido.Total, 2);
+        pedido.VlPago = vlPagoFinal;
+
+        var p = new DynamicParameters(pedido);
+        p.Add("Total", totalItens);
+        p.Add("Subtotal", 0m);
+        p.Add("VlPago", vlPagoFinal);
+        return p;
     }
 
 

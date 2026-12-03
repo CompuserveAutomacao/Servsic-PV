@@ -38,6 +38,11 @@ public class PedidoService
         var itens = await _itemService.ObterItensPorPedidoAsync(controle);
         pedido.Itens = new System.Collections.ObjectModel.ObservableCollection<PedidoItem>(itens);
 
+        if (pedido.Itens.Count > 0)
+        {
+            pedido.RecalcularTotais();
+        }
+
         var pagamentos = await _pagService.ObterPagamentosPorPedidoAsync(pedido.Pedido);
         pedido.Pagamentos = pagamentos.ToList();
 
@@ -105,16 +110,17 @@ public class PedidoService
 
             if (pedido.Pagamentos != null && pedido.Pagamentos.Count > 0)
             {
-                pedido.VlPago = Math.Round(pedido.Pagamentos.Sum(p => p.Valor), 2);
                 pedido.Faturado = Math.Round(pedido.Pagamentos.Where(p => p.GeraConta).Sum(p => p.Valor), 2);
                 pedido.Entrada = Math.Round(pedido.Pagamentos.Where(p => !p.GeraConta).Sum(p => p.Valor), 2);
             }
             else
             {
-                pedido.VlPago = 0m;
                 pedido.Faturado = 0m;
                 pedido.Entrada = 0m;
             }
+
+            // Padrão ERP TabEst3A: Vlpago armazena o valor final líquido a pagar
+            pedido.VlPago = pedido.Total;
 
             // Regra de Entrega: Se a venda tem dados de entrega informados (por cliente ou avulso),
             // marca automaticamente todos os itens com Entrega = 1 para a TabEst3B
