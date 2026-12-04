@@ -1,0 +1,135 @@
+<UserControl x:Class="ServsicPV.Legacy.Views.PedidoConsultaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="clr-namespace:FluentIcons.Wpf;assembly=FluentIcons.WPF">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Barra de Pesquisa e Filtros -->
+        <Border Style="{StaticResource CardBorderStyle}" Grid.Row="0" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <ic:SymbolIcon Symbol="History" FontSize="20" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" />
+                    <TextBlock Text="Consulta de Pedidos e Orçamentos" FontSize="16" FontWeight="Bold" />
+                </StackPanel>
+
+                <TextBox x:Name="TxtFiltro"
+                         Grid.Column="1"
+                         Style="{StaticResource ModernTextBoxStyle}"
+                         Height="36"
+                         Text="{Binding FiltroTexto, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="TxtFiltro_KeyDown" />
+
+                <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" Height="36" Command="{Binding PesquisarCommand}" Content="Pesquisar" />
+                <Button Grid.Column="5" Style="{StaticResource OutlineButtonStyle}" Height="36" Click="BtnVoltar_Click" Content="Voltar ao Balcão (Esc)" />
+            </Grid>
+        </Border>
+
+        <!-- Abas de Status -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="TODOS" Content="Todos" />
+            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="P" Content="Pré-Vendas (P)" />
+            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="O" Content="Orçamentos (O)" />
+            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="V" Content="Vendas Concluídas (V)" />
+            <Button Style="{StaticResource OutlineButtonStyle}" Command="{Binding SelecionarAbaCommand}" CommandParameter="C" Content="Cancelados (C)" />
+
+            <TextBlock Text="{Binding Mensagem}"
+                       Margin="16,0,0,0"
+                       VerticalAlignment="Center"
+                       Foreground="{StaticResource ServSicPrimaryBrush}"
+                       FontWeight="SemiBold"
+                       Visibility="{Binding Mensagem, Converter={StaticResource StringToVis}}" />
+        </StackPanel>
+
+        <!-- Grade + Detalhes -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardBorderStyle}" Grid.Column="0">
+                <DataGrid x:Name="DgdPedidos"
+                          Style="{StaticResource ModernDataGridStyle}"
+                          ItemsSource="{Binding Pedidos}"
+                          SelectedItem="{Binding PedidoSelecionado, Mode=TwoWay}"
+                          MouseDoubleClick="DgdPedidos_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nº Pedido" Binding="{Binding Pedido}" Width="90" />
+                        <DataGridTextColumn Header="Tipo" Binding="{Binding OperacaoDescricao}" Width="110" />
+                        <DataGridTextColumn Header="Situação" Binding="{Binding SituacaoDescricao}" Width="110" />
+                        <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat='dd/MM/yyyy'}" Width="95" />
+                        <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente}" Width="*" />
+                        <DataGridTextColumn Header="Total" Binding="{Binding Total, Converter={StaticResource CurrencyConv}}" Width="110" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Ações do Pedido Selecionado -->
+            <Border Style="{StaticResource CardBorderStyle}" Grid.Column="2">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Visibility="{Binding HasPedidoDetalhe, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Resumo do Documento" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" />
+                        <TextBlock Text="{Binding PedidoDetalhe.Pedido, StringFormat='Documento Nº {0}'}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource ServSicNavyBrush}" />
+                        <TextBlock Text="{Binding PedidoDetalhe.Cliente}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,6" />
+                        <TextBlock Text="{Binding PedidoDetalhe.Total, Converter={StaticResource CurrencyConv}}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Itens do Documento" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ItemsControl ItemsSource="{Binding PedidoDetalhe.Itens}" MaxHeight="240">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Produto}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Total, Converter={StaticResource CurrencyConv}}" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Visibility="{Binding HasPedidoDetalhe, Converter={StaticResource BoolToVis}}">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Height="38" Margin="0,0,0,8" Command="{Binding EditarCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="Edit" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="Abrir / Editar no Balcão" />
+                            </StackPanel>
+                        </Button>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Style="{StaticResource OutlineButtonStyle}" Command="{Binding ImprimirCommand}" Content="Imprimir" />
+                            <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}" Command="{Binding SalvarPdfCommand}" Content="Gerar PDF" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,581 @@
+<UserControl x:Class="ServsicPV.Legacy.Views.PedidoCadastroView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="clr-namespace:FluentIcons.Wpf;assembly=FluentIcons.WPF"
+             xmlns:views="clr-namespace:ServsicPV.Legacy.Views">
+
+    <Grid>
+        <!-- Conteúdo Principal (2 Colunas: * e 350px) -->
+        <Grid Margin="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="350" />
+            </Grid.ColumnDefinitions>
+
+            <!-- COLUNA ESQUERDA (*) -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Barra de Mensagem / Notificação -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource ServSicNavyBrush}"
+                        CornerRadius="6"
+                        Padding="12,8"
+                        Margin="0,0,0,10"
+                        Visibility="{Binding StatusMensagem, Converter={StaticResource StringToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding StatusMensagem}"
+                                   Foreground="#FFFFFF"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap" />
+                        <Button Grid.Column="1"
+                                Style="{StaticResource NavyButtonStyle}"
+                                Padding="6,2"
+                                Command="{Binding FecharMensagemCommand}">
+                            <ic:SymbolIcon Symbol="Dismiss" FontSize="13" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Card 1: Cliente -->
+                <Border Style="{StaticResource CardBorderStyle}" Grid.Row="1" Margin="0,0,0,10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,8">
+                            <ic:SymbolIcon Symbol="Person" FontSize="17" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" />
+                            <TextBlock Text="Cliente" FontSize="14" FontWeight="Bold" Foreground="{StaticResource ServSicTextPrimaryBrush}" />
+                        </StackPanel>
+
+                        <!-- ESTADO A: Nenhum cliente selecionado -->
+                        <StackPanel Visibility="{Binding HasClienteSelecionado, Converter={StaticResource InvBoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox x:Name="TxtFiltroCliente"
+                                         Grid.Column="0"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Height="36"
+                                         Text="{Binding FiltroCliente, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsEdicaoPermitida}"
+                                         KeyDown="TxtFiltroCliente_KeyDown" />
+
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Height="36"
+                                        Command="{Binding BuscarClienteRapidoCommand}"
+                                        IsEnabled="{Binding IsEdicaoPermitida}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ic:SymbolIcon Symbol="Search" FontSize="14" Margin="0,0,6,0" />
+                                        <TextBlock Text="Buscar (F3)" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Column="4"
+                                        Style="{StaticResource OutlineButtonStyle}"
+                                        Height="36"
+                                        Command="{Binding AbrirCadastroRapidoClienteCommand}"
+                                        IsEnabled="{Binding IsEdicaoPermitida}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ic:SymbolIcon Symbol="Add" FontSize="14" Margin="0,0,5,0" />
+                                        <TextBlock Text="Novo Cliente" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Column="6"
+                                        Style="{StaticResource OutlineButtonStyle}"
+                                        Height="36"
+                                        Command="{Binding AbrirEnderecoEntregaCommand}"
+                                        IsEnabled="{Binding IsEdicaoPermitida}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ic:SymbolIcon Symbol="VehicleTruck" FontSize="14" Margin="0,0,5,0" />
+                                        <TextBlock Text="Entrega" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <Border Visibility="{Binding HasEnderecoEntregaDefinido, Converter={StaticResource BoolToVis}}"
+                                    Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,6,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ic:SymbolIcon Grid.Column="0" Symbol="VehicleTruck" FontSize="14" Foreground="{StaticResource ServSicPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource ServSicTextPrimaryBrush}">
+                                        <Run Text="Entrega no Pedido: " FontWeight="Bold" Foreground="{StaticResource ServSicPrimaryBrush}" />
+                                        <Run Text="{Binding ResumoEnderecoEntrega, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button Command="{Binding AbrirEnderecoEntregaCommand}" Style="{StaticResource OutlineButtonStyle}" Padding="8,2" Margin="0,0,4,0" Content="Alterar" />
+                                        <Button Command="{Binding RemoverEnderecoEntregaCommand}" Style="{StaticResource OutlineButtonStyle}" Padding="6,2">
+                                            <ic:SymbolIcon Symbol="Dismiss" FontSize="12" Foreground="#DC2626" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ESTADO B: Cliente Selecionado (Dados + Endereço + Limite + Status Crédito) -->
+                        <Grid Visibility="{Binding HasClienteSelecionado, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Avatar -->
+                            <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" Background="#E0F2FE" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <ic:SymbolIcon Symbol="Person" FontSize="18" Foreground="{StaticResource ServSicPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+
+                            <!-- Dados Cadastrais + Endereço -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                    <TextBlock Text="{Binding Pedido.Cliente}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource ServSicNavyBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <Border Background="#F1F5F9" CornerRadius="4" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
+                                        <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource ServSicTextSecondaryBrush}">
+                                            <Run Text="Cód: " /><Run Text="{Binding Pedido.LkCliente, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center"
+                                            Visibility="{Binding SelectedCliente.DocumentoFormatado, Converter={StaticResource StringToVis}}">
+                                        <TextBlock Text="{Binding SelectedCliente.DocumentoFormatado}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                    </Border>
+                                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
+                                            Visibility="{Binding SelectedCliente.Telefone, Converter={StaticResource StringToVis}}">
+                                        <TextBlock Text="{Binding SelectedCliente.Telefone}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                    </Border>
+                                </WrapPanel>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ic:SymbolIcon Grid.Column="0" Symbol="Location" FontSize="12" Foreground="{StaticResource ServSicPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding EnderecoClienteExibicao}"
+                                               FontSize="12"
+                                               Foreground="{StaticResource ServSicTextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center"
+                                               ToolTip="{Binding EnderecoClienteExibicao}" />
+                                    <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}" Padding="8,2" Margin="8,0,4,0" Command="{Binding AbrirEnderecoEntregaCommand}" IsEnabled="{Binding IsEdicaoPermitida}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ic:SymbolIcon Symbol="Building" FontSize="12" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,4,0" />
+                                            <TextBlock Text="Locais" FontSize="11" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Grid.Column="3" Style="{StaticResource OutlineButtonStyle}" Padding="6,2" ToolTip="Ver rota no Google Maps" Command="{Binding EnderecoEntregaViewModel.AbrirGoogleMapsCommand}">
+                                        <ic:SymbolIcon Symbol="Map" FontSize="12" Foreground="{StaticResource ServSicPrimaryBrush}" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Dados de Limite / Crédito -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,12,0">
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="LIMITE A PRAZO: " FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource ServSicTextSecondaryBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding SelectedCliente.LimiteFormatado}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource ServSicTextPrimaryBrush}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="10.5" HorizontalAlignment="Right"
+                                               Visibility="{Binding SelectedCliente.HasDividaAberta, Converter={StaticResource BoolToVis}}">
+                                        <Run Text="Devedor: " /><Run Text="{Binding SelectedCliente.SaldoDevedorFormatado, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text=" | Disp: " /><Run Text="{Binding SelectedCliente.DisponivelFormatado, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource ServSicPrimaryBrush}" />
+                                    </TextBlock>
+                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="#DC2626" HorizontalAlignment="Right"
+                                               Visibility="{Binding SelectedCliente.HasTitulosVencidos, Converter={StaticResource BoolToVis}}">
+                                        <Run Text="Vencido: " /><Run Text="{Binding SelectedCliente.TotalVencidoFormatado, Mode=OneWay}" />
+                                        <Run Text=" (" /><Run Text="{Binding SelectedCliente.TitulosVencidos, Mode=OneWay}" /><Run Text=" tit.)" />
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <Border CornerRadius="6" Padding="9,5" VerticalAlignment="Center"
+                                        Background="#F0F9FF" BorderBrush="#BAE6FD" BorderThickness="1"
+                                        Visibility="{Binding SelectedCliente.IsBloqueado, Converter={StaticResource InvBoolToVis}}"
+                                        ToolTip="{Binding SelectedCliente.StatusCreditoDescricao}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ic:SymbolIcon Symbol="CheckmarkCircle" FontSize="14" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,5,0" />
+                                        <TextBlock Text="DESBLOQUEADO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource ServSicPrimaryBrush}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border CornerRadius="6" Padding="9,5" VerticalAlignment="Center"
+                                        Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"
+                                        Visibility="{Binding SelectedCliente.IsBloqueado, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="{Binding SelectedCliente.StatusCreditoDescricao}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ic:SymbolIcon Symbol="LockClosed" FontSize="14" Foreground="#DC2626" Margin="0,0,5,0" />
+                                        <TextBlock Text="BLOQUEADO" FontSize="11" FontWeight="Bold" Foreground="#DC2626" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Trocar / Limpar -->
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource OutlineButtonStyle}" Padding="10,6" Margin="0,0,6,0" Command="{Binding AbrirConsultaClienteCommand}" IsEnabled="{Binding IsEdicaoPermitida}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ic:SymbolIcon Symbol="ArrowSync" FontSize="13" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,5,0" />
+                                        <TextBlock Text="Trocar" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource OutlineButtonStyle}" Padding="8,6" ToolTip="Limpar Cliente" Command="{Binding LimparClienteCommand}" IsEnabled="{Binding IsEdicaoPermitida}">
+                                    <ic:SymbolIcon Symbol="Dismiss" FontSize="13" Foreground="#DC2626" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 2: Produtos / Itens do Pedido -->
+                <Border Style="{StaticResource CardBorderStyle}" Grid.Row="2" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ic:SymbolIcon Symbol="Cart" FontSize="17" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Produtos / Itens do Pedido" FontSize="14" FontWeight="Bold" Foreground="{StaticResource ServSicTextPrimaryBrush}" />
+                            </StackPanel>
+
+                            <TextBlock HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       Foreground="#DC2626"
+                                       Text="DOCUMENTO SOMENTE LEITURA (CONCLUÍDO / CANCELADO)"
+                                       Visibility="{Binding IsEdicaoBloqueada, Converter={StaticResource BoolToVis}}" />
+                        </Grid>
+
+                        <!-- Bipe de Produto -->
+                        <Grid Grid.Row="1" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="85" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="135" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Código / Código de Barras / Descrição (Enter)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox x:Name="TxtCodigoProduto"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Height="36"
+                                         FontSize="14"
+                                         Text="{Binding CodigoProdutoInput, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsEdicaoPermitida}"
+                                         KeyDown="TxtCodigoProduto_KeyDown" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Quantidade" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox x:Name="TxtQuantidade"
+                                         Style="{StaticResource ModernTextBoxStyle}"
+                                         Height="36"
+                                         FontSize="14"
+                                         Text="{Binding QuantidadeTexto, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsEdicaoPermitida}"
+                                         KeyDown="TxtQuantidade_KeyDown" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{Binding LabelDescontoItem}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="4" />
+                                        <ColumnDefinition Width="42" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtDescontoItem"
+                                             Grid.Column="0"
+                                             Style="{StaticResource ModernTextBoxStyle}"
+                                             Height="36"
+                                             FontSize="14"
+                                             Text="{Binding DescontoItemInputTexto, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsEdicaoPermitida}"
+                                             KeyDown="TxtDescontoItem_KeyDown" />
+                                    <Button Grid.Column="2"
+                                            Style="{StaticResource OutlineButtonStyle}"
+                                            Height="36"
+                                            Padding="0"
+                                            ToolTip="Alternar desconto entre % e R$"
+                                            Command="{Binding AlternarTipoDescontoItemCommand}"
+                                            IsEnabled="{Binding IsEdicaoPermitida}"
+                                            Content="{Binding TipoDescontoItemSimbolo}" />
+                                </Grid>
+                            </StackPanel>
+
+                            <Button Grid.Column="6"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Height="36"
+                                    VerticalAlignment="Bottom"
+                                    Command="{Binding AdicionarItemCommand}"
+                                    IsEnabled="{Binding IsEdicaoPermitida}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ic:SymbolIcon Symbol="Add" FontSize="15" Margin="0,0,6,0" />
+                                    <TextBlock Text="Adicionar" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="8"
+                                    Style="{StaticResource OutlineButtonStyle}"
+                                    Height="36"
+                                    VerticalAlignment="Bottom"
+                                    Command="{Binding AbrirConsultaProdutoCommand}"
+                                    IsEnabled="{Binding IsEdicaoPermitida}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ic:SymbolIcon Symbol="BoxSearch" FontSize="15" Margin="0,0,6,0" />
+                                    <TextBlock Text="Produtos (F4)" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <!-- Grade de Itens -->
+                        <DataGrid Grid.Row="2"
+                                  Style="{StaticResource ModernDataGridStyle}"
+                                  ItemsSource="{Binding Pedido.Itens}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Cód." Binding="{Binding LkProduto}" Width="70" />
+                                <DataGridTextColumn Header="Descrição" Binding="{Binding Produto}" Width="*" />
+                                <DataGridTextColumn Header="Qtd" Binding="{Binding Quantidade, Converter={StaticResource DecimalConv}}" Width="75" />
+                                <DataGridTextColumn Header="Vl. Unit." Binding="{Binding VlUnitario, Converter={StaticResource CurrencyConv}}" Width="95" />
+                                <DataGridTextColumn Header="Desc." Binding="{Binding Desconto, Converter={StaticResource CurrencyConv}}" Width="85" />
+                                <DataGridTextColumn Header="Total" Binding="{Binding Total, Converter={StaticResource CurrencyConv}}" Width="105" />
+                                <DataGridTemplateColumn Width="48">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource OutlineButtonStyle}"
+                                                    Padding="4"
+                                                    ToolTip="Remover item"
+                                                    IsEnabled="{Binding DataContext.IsEdicaoPermitida, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    Command="{Binding DataContext.RemoverItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <ic:SymbolIcon Symbol="Delete" FontSize="14" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Barra de Ações Inferior -->
+                <Border Style="{StaticResource CardBorderStyle}" Grid.Row="3" Padding="10">
+                    <WrapPanel>
+                        <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding NovoCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="DocumentAdd" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="Novo (F2)" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding AlternarTipoCommand}" IsEnabled="{Binding IsEdicaoPermitida}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="ArrowSwap" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="Alternar Pré-Venda / Orçamento" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding AbrirObservacoesCommand}" IsEnabled="{Binding IsEdicaoPermitida}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="Note" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="Observações" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SalvarPendenteCommand}" IsEnabled="{Binding IsEdicaoPermitida}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="Save" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="Salvar Pendente" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource OutlineButtonStyle}" Command="{Binding ReimprimirComprovanteCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="Print" FontSize="15" Margin="0,0,6,0" />
+                                <TextBlock Text="Imprimir / PDF" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </Border>
+            </Grid>
+
+            <!-- COLUNA DIREITA (350px): RESUMO FINANCEIRO -->
+            <Border Grid.Column="2" Background="{StaticResource ServSicNavyBrush}" CornerRadius="8" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Cabeçalho -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <ic:SymbolIcon Symbol="Calculator" FontSize="18" Foreground="#38BDF8" Margin="0,0,8,0" />
+                            <TextBlock Text="Resumo Financeiro" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold" />
+                        </StackPanel>
+
+                        <Border Background="#1E293B" CornerRadius="6" Padding="12,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="DOCUMENTO ATUAL" Foreground="#94A3B8" FontSize="10" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding TipoDocumentoDescricao, FallbackValue='PRÉ-VENDA'}" Foreground="#38BDF8" FontSize="15" FontWeight="Bold" />
+                                </StackPanel>
+                                <TextBlock HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding Pedido.Pedido, StringFormat='Nº {0}'}"
+                                           Foreground="#FFFFFF"
+                                           FontSize="16"
+                                           FontWeight="Bold" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Valores -->
+                    <StackPanel Grid.Row="1">
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Itens" Foreground="#94A3B8" FontSize="13" />
+                            <TextBlock HorizontalAlignment="Right" Text="{Binding Pedido.Itens.Count}" Foreground="#FFFFFF" FontSize="14" FontWeight="SemiBold" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Subtotal Bruto" Foreground="#94A3B8" FontSize="13" />
+                            <TextBlock HorizontalAlignment="Right" Text="{Binding Pedido.Subtotal, Converter={StaticResource CurrencyConv}}" Foreground="#FFFFFF" FontSize="14" FontWeight="SemiBold" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Desconto" Foreground="#94A3B8" FontSize="13" />
+                            <TextBlock HorizontalAlignment="Right" Text="{Binding Pedido.Desconto, Converter={StaticResource CurrencyConv}}" Foreground="#FBBF24" FontSize="14" FontWeight="SemiBold" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,16">
+                            <TextBlock Text="Acréscimo / Frete" Foreground="#94A3B8" FontSize="13" />
+                            <TextBlock HorizontalAlignment="Right" Text="{Binding Pedido.Acrescimo, Converter={StaticResource CurrencyConv}}" Foreground="#FFFFFF" FontSize="14" FontWeight="SemiBold" />
+                        </Grid>
+
+                        <Border Background="#1E293B" CornerRadius="8" Padding="14,16" Margin="0,8,0,0">
+                            <StackPanel>
+                                <TextBlock Text="TOTAL DO PEDIDO" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" />
+                                <TextBlock Text="{Binding Pedido.Total, Converter={StaticResource CurrencyConv}}"
+                                           Foreground="#FFFFFF"
+                                           FontSize="32"
+                                           FontWeight="Bold"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Botão Principal Totalizar -->
+                    <StackPanel Grid.Row="2">
+                        <Button Style="{StaticResource PrimaryButtonStyle}"
+                                Height="48"
+                                Command="{Binding AbrirCheckoutCommand}"
+                                IsEnabled="{Binding IsEdicaoPermitida}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="Payment" FontSize="18" Margin="0,0,8,0" />
+                                <TextBlock Text="Totalizar / Pagamento (F6)" FontSize="14" FontWeight="Bold" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- OVERLAYS MODAIS -->
+        <views:CheckoutView DataContext="{Binding CheckoutViewModel}"
+                            Visibility="{Binding DataContext.IsCheckoutOpen, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}" />
+
+        <views:EnderecoEntregaView DataContext="{Binding EnderecoEntregaViewModel}"
+                                   Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" />
+
+        <views:ConfiguracaoImpressoraView DataContext="{Binding ConfiguracaoImpressoraViewModel}"
+                                          Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" />
+
+        <views:CupomVisualizacaoView DataContext="{Binding CupomVisualizacaoViewModel}"
+                                     Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" />
+
+        <!-- Modal Observações -->
+        <Grid Background="#990B192C" Visibility="{Binding IsObservacoesOpen, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource CardBorderStyle}" Width="460" Padding="20" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Observações do Pedido" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                             Height="110"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalContentAlignment="Top"
+                             Text="{Binding Pedido.Obs, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,12" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" Command="{Binding FecharObservacoesCommand}" Content="Confirmar" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Modal Cadastro Rápido Cliente -->
+        <Grid Background="#990B192C" Visibility="{Binding IsCadastroRapidoClienteOpen, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource CardBorderStyle}" Width="480" Padding="20" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <TextBlock Text="Cadastro Rápido de Cliente" FontSize="16" FontWeight="Bold" />
+                        <Button HorizontalAlignment="Right" Style="{StaticResource OutlineButtonStyle}" Padding="6" Command="{Binding FecharCadastroRapidoClienteCommand}">
+                            <ic:SymbolIcon Symbol="Dismiss" FontSize="14" />
+                        </Button>
+                    </Grid>
+                    <TextBlock Text="Nome / Razão Social" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,3" />
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding NovoClienteNome, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                    <TextBlock Text="CPF / CNPJ" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,3" />
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding NovoClienteCpfCnpj, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                    <TextBlock Text="Telefone / WhatsApp" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,3" />
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding NovoClienteTelefone, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource OutlineButtonStyle}" Command="{Binding FecharCadastroRapidoClienteCommand}" Content="Cancelar" />
+                        <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SalvarCadastroRapidoClienteCommand}" Content="Salvar Cliente" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

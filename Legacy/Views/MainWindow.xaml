@@ -1,0 +1,93 @@
+<Window x:Class="ServsicPV.Legacy.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ic="clr-namespace:FluentIcons.Wpf;assembly=FluentIcons.WPF"
+        Title="SERVSIC PV Legacy - Frente de Balcão e Orçamentos"
+        Width="1280"
+        Height="760"
+        MinWidth="1024"
+        MinHeight="680"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ServSicBackgroundBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Barra Superior Corporativa Navy (#0B192C) -->
+        <Border Grid.Row="0" Background="{StaticResource ServSicNavyBrush}" Padding="16,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Marca + Tipo Documento -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="/Assets/logo.png" Height="28" Stretch="Uniform" Margin="0,0,10,0" />
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                        <TextBlock Text="SERVSIC PV" Foreground="#FFFFFF" FontSize="15" FontWeight="Bold" />
+                        <TextBlock Text="Versão Legacy" Foreground="#94A3B8" FontSize="10" />
+                    </StackPanel>
+
+                    <!-- Botões de Navegação -->
+                    <Button x:Name="BtnNavBalcao"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Click="BtnNavBalcao_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ic:SymbolIcon Symbol="Cart" FontSize="15" Margin="0,0,6,0" />
+                            <TextBlock Text="Balcão" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnNavConsulta"
+                            Style="{StaticResource NavyButtonStyle}"
+                            Margin="0,0,8,0"
+                            Padding="12,6"
+                            Click="BtnNavConsulta_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ic:SymbolIcon Symbol="History" FontSize="15" Margin="0,0,6,0" />
+                            <TextBlock Text="Pedidos / Orçamentos" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Info Usuário e Ações Direita -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock x:Name="TxtUsuarioNome" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock x:Name="TxtVendedorNome" Foreground="#38BDF8" FontSize="11" Margin="0,0,8,0" />
+                            <TextBlock x:Name="TxtUsuarioNivel" Foreground="#94A3B8" FontSize="11" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Style="{StaticResource NavyButtonStyle}"
+                            Padding="8"
+                            Margin="0,0,8,0"
+                            ToolTip="Configurar Impressora Térmica"
+                            Click="BtnConfigImpressora_Click">
+                        <ic:SymbolIcon Symbol="Print" FontSize="16" />
+                    </Button>
+
+                    <Button Style="{StaticResource NavyButtonStyle}"
+                            Padding="8"
+                            ToolTip="Trocar Operador / Sair"
+                            Click="BtnSair_Click">
+                        <ic:SymbolIcon Symbol="SignOut" FontSize="16" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Área Principal de Conteúdo -->
+        <ContentControl x:Name="ContentArea" Grid.Row="1" />
+    </Grid>
+</Window>

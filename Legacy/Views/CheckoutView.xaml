@@ -1,0 +1,211 @@
+<UserControl x:Class="ServsicPV.Legacy.Views.CheckoutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="clr-namespace:FluentIcons.Wpf;assembly=FluentIcons.WPF">
+
+    <Grid Background="#990B192C">
+        <Border Style="{StaticResource CardBorderStyle}"
+                Width="860"
+                MaxHeight="640"
+                Padding="20"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Cabeçalho -->
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <ic:SymbolIcon Symbol="Payment" FontSize="20" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding TituloModal}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource ServSicTextPrimaryBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ClienteExibicao}" FontSize="12" Foreground="{StaticResource ServSicTextSecondaryBrush}" Margin="28,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource OutlineButtonStyle}" Padding="8" Command="{Binding CancelarCheckoutCommand}">
+                        <ic:SymbolIcon Symbol="Dismiss" FontSize="14" />
+                    </Button>
+                </Grid>
+
+                <!-- Corpo -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="300" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Esquerda: Formas + Lançamentos -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Formas de Pagamento Disponíveis" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding FormasDisponiveis}" Margin="0,0,0,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource OutlineButtonStyle}"
+                                            Margin="0,0,6,6"
+                                            Padding="12,8"
+                                            Command="{Binding DataContext.SelecionarFormaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding DescricaoFormatada}" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Entrada de Valor + Lista Lançada -->
+                        <Grid Grid.Row="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3">
+                                            <Run Text="Valor a Lançar (R$) - " />
+                                            <Run Text="{Binding FormaSelecionada.DescricaoFormatada, Mode=OneWay, FallbackValue='Selecione uma forma'}" Foreground="{StaticResource ServSicPrimaryBrush}" />
+                                        </TextBlock>
+                                        <TextBox x:Name="TxtValorInput"
+                                                 Style="{StaticResource ModernTextBoxStyle}"
+                                                 Text="{Binding ValorInputTexto, UpdateSourceTrigger=PropertyChanged}"
+                                                 KeyDown="TxtValorInput_KeyDown" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Visibility="{Binding FormaSelecionadaIsCartaoOuPix, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="NSU / Autorização" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding CodigoAutorizacao, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="4"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            VerticalAlignment="Bottom"
+                                            Command="{Binding AdicionarPagamentoCommand}"
+                                            IsEnabled="{Binding IsPagamentoHabilitado}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <ic:SymbolIcon Symbol="Add" FontSize="15" Margin="0,0,6,0" />
+                                            <TextBlock Text="Lançar" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <DataGrid Grid.Row="1"
+                                      Style="{StaticResource ModernDataGridStyle}"
+                                      ItemsSource="{Binding PagamentosLancados}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Forma" Binding="{Binding Recebimento}" Width="*" />
+                                    <DataGridTextColumn Header="Parcelas" Binding="{Binding Parcela}" Width="70" />
+                                    <DataGridTextColumn Header="Valor" Binding="{Binding Valor, Converter={StaticResource CurrencyConv}}" Width="110" />
+                                    <DataGridTemplateColumn Width="48">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource OutlineButtonStyle}"
+                                                        Padding="4"
+                                                        ToolTip="Remover"
+                                                        Command="{Binding DataContext.RemoverPagamentoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <ic:SymbolIcon Symbol="Delete" FontSize="14" />
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Direita: Totais -->
+                    <Border Grid.Column="2" Background="{StaticResource ServSicNavyBrush}" CornerRadius="8" Padding="18">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel>
+                                <TextBlock Text="RESUMO FINANCEIRO" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" Margin="0,0,0,14" />
+
+                                <TextBlock Text="Total do Documento" Foreground="#CBD5E1" FontSize="12" />
+                                <TextBlock Text="{Binding TotalPedidoFormatado}" Foreground="#FFFFFF" FontSize="26" FontWeight="Bold" Margin="0,2,0,14" />
+
+                                <TextBlock Text="Total Lançado" Foreground="#CBD5E1" FontSize="12" />
+                                <TextBlock Text="{Binding TotalPagoFormatado}" Foreground="#38BDF8" FontSize="20" FontWeight="Bold" Margin="0,2,0,14" />
+
+                                <StackPanel Visibility="{Binding TemSaldoRestante, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Saldo Restante" Foreground="#CBD5E1" FontSize="12" />
+                                    <TextBlock Text="{Binding SaldoRestanteFormatado}" Foreground="#FBBF24" FontSize="22" FontWeight="Bold" Margin="0,2,0,10" />
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding TemTroco, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Troco" Foreground="#CBD5E1" FontSize="12" />
+                                    <TextBlock Text="{Binding TrocoFormatado}" Foreground="#38BDF8" FontSize="22" FontWeight="Bold" Margin="0,2,0,10" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding Mensagem}"
+                                           Foreground="#FCA5A5"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0"
+                                           Visibility="{Binding Mensagem, Converter={StaticResource StringToVis}}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1">
+                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                        Height="44"
+                                        Margin="0,0,0,8"
+                                        Command="{Binding FinalizarCheckoutCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ic:SymbolIcon Symbol="CheckmarkCircle" FontSize="18" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding TextoBotaoConfirmar}" FontSize="14" FontWeight="Bold" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Style="{StaticResource OutlineButtonStyle}"
+                                        Height="36"
+                                        Command="{Binding CancelarCheckoutCommand}"
+                                        Content="Voltar (Esc)" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Rodapé -->
+                <TextBlock Grid.Row="2"
+                           Text="Dica: Pressione Enter no campo de valor para lançar o pagamento."
+                           FontSize="11"
+                           Foreground="{StaticResource ServSicTextSecondaryBrush}"
+                           Margin="0,10,0,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

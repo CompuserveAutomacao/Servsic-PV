@@ -1,0 +1,121 @@
+<UserControl x:Class="ServsicPV.Legacy.Views.EnderecoEntregaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="clr-namespace:FluentIcons.Wpf;assembly=FluentIcons.WPF">
+
+    <Grid Background="#990B192C">
+        <Border Style="{StaticResource CardBorderStyle}"
+                Width="640"
+                Padding="20"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+            <StackPanel>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <ic:SymbolIcon Symbol="Location" FontSize="18" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Endereço de Entrega" FontSize="16" FontWeight="Bold" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource OutlineButtonStyle}" Padding="6" Command="{Binding FecharCommand}">
+                        <ic:SymbolIcon Symbol="Dismiss" FontSize="14" />
+                    </Button>
+                </Grid>
+
+                <TextBlock Text="{Binding NomeClienteExibicao}" FontSize="12" Foreground="{StaticResource ServSicTextSecondaryBrush}" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="CEP" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Cep, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}" VerticalAlignment="Bottom" Command="{Binding BuscarCepCommand}" Content="Buscar CEP" />
+                    <Button Grid.Column="4" Style="{StaticResource OutlineButtonStyle}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Command="{Binding UsarEnderecoPrincipalCommand}" Content="Usar Endereço do Cliente" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="100" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Logradouro / Rua" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Endereco, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Número" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Numero, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Complemento" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding ComplEnd, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Bairro" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Bairro, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="70" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="150" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Cidade" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Cidade, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="UF" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Estado, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Telefone Contato" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Telefone, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Margin="0,0,0,12">
+                    <TextBlock Text="Observação da Entrega" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3" />
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Obs, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding MensagemStatus}" FontSize="12" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,0,10" Visibility="{Binding MensagemStatus, Converter={StaticResource StringToVis}}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Style="{StaticResource OutlineButtonStyle}" Command="{Binding LimparEnderecoCommand}" Content="Limpar" />
+                    <Button Grid.Column="2" Style="{StaticResource OutlineButtonStyle}" Command="{Binding FecharCommand}" Content="Cancelar" />
+                    <Button Grid.Column="4" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ConfirmarCommand}" Content="Confirmar Endereço" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
