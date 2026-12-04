@@ -11,7 +11,7 @@
     <!-- Fundo Overlay Escuro Translúcido -->
     <Grid Background="#B30B192C">
         <!-- Card Central do Modal: Compacto e Otimizado para Telas Menores (1366x768 / 1024x768) -->
-        <Border Background="#FFFFFF"
+        <Border Background="{StaticResource BrushCardBackground}"
                 BorderBrush="#CBD5E1"
                 BorderThickness="1"
                 CornerRadius="10"
@@ -61,7 +61,7 @@
 
                         <!-- Seção A: Barra de Destinos / Endereço Principal (Apenas quando cliente vinculado) -->
                         <Border Visibility="{Binding HasCliente, Converter={StaticResource BoolToVisibilityConverter}}"
-                                Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                Background="{StaticResource BrushSurfaceSubtle}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="8,5">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -97,7 +97,7 @@
                         </Border>
 
                         <!-- Seção B: Formulário Compacto de Dados de Entrega -->
-                        <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                        <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="12,10">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="Dados da Entrega no Pedido" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource BrushTextDark}"/>
 

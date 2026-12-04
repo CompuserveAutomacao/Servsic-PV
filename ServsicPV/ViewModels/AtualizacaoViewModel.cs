@@ -11,7 +11,7 @@ public class AtualizacaoViewModel : ViewModelBase
     private bool _isOpen;
     private bool _isChecking;
     private bool _isDownloading;
-    private string _currentVersion = UpdateService.ObterVersaoAtual();
+    private string _currentVersion = $"v{UpdateService.ObterVersaoAtual()}";
     private string _newVersion = string.Empty;
     private string _changelog = string.Empty;
     private double _progress;
@@ -33,7 +33,7 @@ public class AtualizacaoViewModel : ViewModelBase
     }
 
     public bool CanAtualizar => !IsDownloading && !string.IsNullOrEmpty(DownloadUrl);
-    public bool CanClose => !IsDownloading;
+    public bool CanClose => !IsDownloading && string.IsNullOrEmpty(DownloadUrl);
 
     public bool IsOpen
     {
@@ -111,7 +111,7 @@ public class AtualizacaoViewModel : ViewModelBase
 
     public void Fechar()
     {
-        if (IsDownloading) return;
+        if (!CanClose) return;
         IsOpen = false;
         ErrorMessage = string.Empty;
     }

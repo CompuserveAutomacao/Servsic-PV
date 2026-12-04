@@ -13,7 +13,7 @@
         <Border Background="#90000000"/>
 
         <!-- Janela Modal Centralizada -->
-        <Border Background="#FFFFFF"
+        <Border Background="{StaticResource BrushCardBackground}"
                 CornerRadius="12"
                 BorderBrush="{StaticResource BrushBorder}"
                 BorderThickness="1"
@@ -54,7 +54,7 @@
                 </Border>
 
                 <!-- Visualização da Bobina Térmica -->
-                <Border Grid.Row="1" Background="#F1F5F9" Padding="14">
+                <Border Grid.Row="1" Background="{StaticResource BrushSurfaceSubtle}" Padding="14">
                     <Border Background="#FFFDF9"
                             BorderBrush="#CBD5E1"
                             BorderThickness="1"
@@ -74,7 +74,7 @@
                 </Border>
 
                 <!-- Rodapé de Ações -->
-                <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
+                <Border Grid.Row="2" Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>

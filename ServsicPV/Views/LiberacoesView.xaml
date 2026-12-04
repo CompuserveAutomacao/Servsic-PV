@@ -161,7 +161,7 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Margin="0,3">
+                                    <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Margin="0,3">
                                         <Grid>
                                             <!-- Faixa vertical colorida na lateral esquerda indicando Pendência -->
                                             <Border Width="4" HorizontalAlignment="Left" CornerRadius="8,0,0,8"
@@ -241,7 +241,7 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Margin="0,3">
+                                    <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Margin="0,3">
                                         <Grid>
                                             <!-- Faixa vertical colorida na lateral esquerda indicando o Status -->
                                             <Border Width="4" HorizontalAlignment="Left" CornerRadius="8,0,0,8"
@@ -419,7 +419,7 @@
                         </Border>
 
                         <!-- 2. Núcleo da Análise Financeira / Operacional -->
-                        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <Border Grid.Row="2" Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="16">
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <StackPanel Spacing="16">
                                     <TextBlock Text="Dados da Análise Operacional" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BrushTextDark}"/>
@@ -504,7 +504,7 @@
                             <!-- Botão Recusar Operação -->
                             <Button Grid.Column="0" Command="{Binding AbrirRecusaCommand}"
                                     Height="48" HorizontalAlignment="Stretch" CornerRadius="8"
-                                    Background="#FFFFFF" BorderBrush="#EF4444" BorderThickness="1.5"
+                                    Background="{StaticResource BrushCardBackground}" BorderBrush="#EF4444" BorderThickness="1.5"
                                     ToolTipService.ToolTip="Recusar solicitação do balcão">
                                 <Button.Resources>
                                     <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF"/>
@@ -552,7 +552,7 @@
         <!-- ============================================================== -->
         <Grid Grid.Row="0" Grid.RowSpan="3" Background="#80000000"
               Visibility="{Binding IsRecusaDialogOpen, Converter={StaticResource BoolToVisibilityConverter}}">
-            <Border Background="#FFFFFF" CornerRadius="12" Width="440" Padding="24"
+            <Border Background="{StaticResource BrushCardBackground}" CornerRadius="12" Width="440" Padding="24"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
                     BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
                 <StackPanel Spacing="14">

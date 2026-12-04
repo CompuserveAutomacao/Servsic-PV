@@ -36,13 +36,17 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Lado Esquerdo: Logo e Marca Compu + serve (em vermelho) -->
+                <!-- Lado Esquerdo: Logo, Marca Compu + serve e Versão -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
                     <Image Source="ms-appx:///Assets/logo.png" Height="30" Width="30" Stretch="Uniform" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Compu" FontSize="20" FontFamily="Segoe UI" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
                         <TextBlock Text="serve" FontSize="20" FontFamily="Segoe UI" FontWeight="Bold" Foreground="#EF4444" VerticalAlignment="Center"/>
                     </StackPanel>
+                    <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="8,2" VerticalAlignment="Center"
+                            ToolTipService.ToolTip="Versão atual do sistema">
+                        <TextBlock Text="{Binding AtualizacaoViewModel.CurrentVersion}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                    </Border>
                 </StackPanel>
 
                 <!-- Lado Direito: Vendedor Responsável, Usuário Conectado & Logout -->
@@ -106,6 +110,11 @@
                         <TextBlock x:Name="TxtUsuarioNome" Text="Operador" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Right"/>
                         <TextBlock x:Name="TxtUsuarioNivel" Text="Operador" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Right"/>
                     </StackPanel>
+
+                    <!-- Botão de Alternar Tema (Claro / Escuro) -->
+                    <Button x:Name="BtnTema" Click="BtnTema_Click" IsTabStop="False" Background="Transparent" BorderThickness="0" Padding="8" CornerRadius="6" ToolTipService.ToolTip="Alternar Modo Claro/Escuro">
+                        <ic:SymbolIcon x:Name="IconTema" Symbol="WeatherMoon" FontSize="19" Foreground="#CBD5E1"/>
+                    </Button>
 
                     <!-- Botão de Atualizações do Sistema -->
                     <Button x:Name="BtnAtualizacoes" Click="BtnAtualizacoes_Click" IsTabStop="False" Background="Transparent" BorderThickness="0" Padding="8" CornerRadius="6" ToolTipService.ToolTip="Verificar Atualizações do Sistema">

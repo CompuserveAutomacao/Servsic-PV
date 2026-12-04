@@ -23,10 +23,13 @@
     <Color x:Key="ColorServsicBlueHover">#0369A1</Color>
     <Color x:Key="ColorServsicBlueLight">#38BDF8</Color>
     <Color x:Key="ColorServsicBlueSoft">#E0F2FE</Color>
+    <Color x:Key="ColorServsicBlueText">#0284C7</Color>
+    <Color x:Key="ColorListSelected">#E0F2FE</Color>
     <!-- Menta EXCLUSIVO para o logo 'serve' em CompuServe -->
     <Color x:Key="ColorServsicMint">#00D2C4</Color>
     <Color x:Key="ColorIceBackground">#F8FAFC</Color>
     <Color x:Key="ColorCardBackground">#FFFFFF</Color>
+    <Color x:Key="ColorSurfaceSubtle">#F1F5F9</Color>
     <Color x:Key="ColorBorder">#E2E8F0</Color>
     <Color x:Key="ColorBorderHover">#0284C7</Color>
     <Color x:Key="ColorTextDark">#0F172A</Color>
@@ -34,6 +37,8 @@
     <Color x:Key="ColorDanger">#EF4444</Color>
     <Color x:Key="ColorSuccess">#10B981</Color>
     <Color x:Key="ColorWarning">#F59E0B</Color>
+    <Color x:Key="ColorAmberSoft">#FEF3C7</Color>
+    <Color x:Key="ColorAmberText">#92400E</Color>
 
     <!-- Pincéis (Brushes) -->
     <SolidColorBrush x:Key="BrushServsicDark" Color="{StaticResource ColorServsicDark}" />
@@ -43,6 +48,8 @@
     <SolidColorBrush x:Key="BrushServsicBlueHover" Color="{StaticResource ColorServsicBlueHover}" />
     <SolidColorBrush x:Key="BrushServsicBlueLight" Color="{StaticResource ColorServsicBlueLight}" />
     <SolidColorBrush x:Key="BrushServsicBlueSoft" Color="{StaticResource ColorServsicBlueSoft}" />
+    <SolidColorBrush x:Key="BrushServsicBlueText" Color="{StaticResource ColorServsicBlueText}" />
+    <SolidColorBrush x:Key="BrushListSelected" Color="{StaticResource ColorListSelected}" />
     <!-- Menta estritamente para o logo CompuServe -->
     <SolidColorBrush x:Key="BrushServsicMint" Color="{StaticResource ColorServsicMint}" />
     <!-- Compatibilidade legada apontando para Azul Claro -->
@@ -50,6 +57,7 @@
     <SolidColorBrush x:Key="BrushIceBackground" Color="{StaticResource ColorIceBackground}" />
     <SolidColorBrush x:Key="BrushBackgroundIce" Color="{StaticResource ColorIceBackground}" />
     <SolidColorBrush x:Key="BrushCardBackground" Color="{StaticResource ColorCardBackground}" />
+    <SolidColorBrush x:Key="BrushSurfaceSubtle" Color="{StaticResource ColorSurfaceSubtle}" />
     <SolidColorBrush x:Key="BrushBorder" Color="{StaticResource ColorBorder}" />
     <SolidColorBrush x:Key="BrushBorderHover" Color="{StaticResource ColorBorderHover}" />
     <SolidColorBrush x:Key="BrushTextDark" Color="{StaticResource ColorTextDark}" />
@@ -57,6 +65,8 @@
     <SolidColorBrush x:Key="BrushDanger" Color="{StaticResource ColorDanger}" />
     <SolidColorBrush x:Key="BrushSuccess" Color="{StaticResource ColorSuccess}" />
     <SolidColorBrush x:Key="BrushWarning" Color="{StaticResource ColorWarning}" />
+    <SolidColorBrush x:Key="BrushAmberSoft" Color="{StaticResource ColorAmberSoft}" />
+    <SolidColorBrush x:Key="BrushAmberText" Color="{StaticResource ColorAmberText}" />
 
     <!-- Tipografia e Estilos de Texto -->
     <Style x:Key="TextHeader" TargetType="TextBlock">
@@ -116,7 +126,7 @@
     </Style>
 
     <Style x:Key="BtnSecondary" TargetType="Button">
-        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="Background" Value="{StaticResource BrushCardBackground}" />
         <Setter Property="Foreground" Value="{StaticResource BrushTextDark}" />
         <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
         <Setter Property="BorderThickness" Value="1" />

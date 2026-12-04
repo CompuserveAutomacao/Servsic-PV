@@ -12,7 +12,7 @@
         <Border Background="#80000000"/>
 
         <!-- Janela Modal Centralizada -->
-        <Border Background="#FFFFFF"
+        <Border Background="{StaticResource BrushCardBackground}"
                 CornerRadius="12"
                 BorderBrush="{StaticResource BrushBorder}"
                 BorderThickness="1"
@@ -112,7 +112,7 @@
                         </StackPanel>
 
                         <!-- 4. Recursos Adicionais -->
-                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                        <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                             <StackPanel Spacing="8">
                                 <CheckBox Content="Imprimir em Negrito (impressão mais forte/escura no papel térmico)" IsChecked="{Binding ImprimirNegrito, Mode=TwoWay}" FontSize="12.5"/>
                                 <CheckBox Content="Acionar corte de papel (Guilhotina) ao final do cupom" IsChecked="{Binding CortarPapel, Mode=TwoWay}" FontSize="12.5"/>
@@ -135,7 +135,7 @@
                 </ScrollViewer>
 
                 <!-- Rodapé de Ações -->
-                <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
+                <Border Grid.Row="2" Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

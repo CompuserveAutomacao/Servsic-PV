@@ -45,6 +45,7 @@ public partial class App : Application
     {
         try
         {
+            ThemeManager.Inicializar();
             NotificationService.Inicializar();
             _ = Task.Run(async () => await ServSic.Core.Data.DatabaseMigrationService.ExecutarMigracaoAsync(forcar: true));
             _window = new LoginView();

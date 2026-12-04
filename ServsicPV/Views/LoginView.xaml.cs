@@ -1,6 +1,7 @@
 using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
+using ServsicPV.Common;
 using ServsicPV.ViewModels;
 using ServSic.Core.Models;
 
@@ -38,6 +39,10 @@ public partial class LoginView : Window
 
         _viewModel = new LoginViewModel();
         this.RootGrid.DataContext = _viewModel;
+        ThemeManager.RegistrarRaiz(this.RootGrid);
+        AtualizarIconeTema(ThemeManager.IsDarkMode);
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        this.Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
 
         _viewModel.OnLoginSuccess = (usuario) =>
         {
@@ -86,6 +91,19 @@ public partial class LoginView : Window
                 _viewModel.LoginCommand.Execute(null);
             }
         }
+    }
+
+    private void OnThemeChanged(bool isDark) => AtualizarIconeTema(isDark);
+
+    private void AtualizarIconeTema(bool isDark)
+    {
+        IconTema.Symbol = isDark ? FluentIcons.Common.Symbol.WeatherSunny : FluentIcons.Common.Symbol.WeatherMoon;
+        Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(BtnTema, isDark ? "Alternar para Modo Claro" : "Alternar para Modo Escuro");
+    }
+
+    private void BtnTema_Click(object sender, RoutedEventArgs e)
+    {
+        ThemeManager.AlternarTema();
     }
 
     private void BtnConfig_Click(object sender, RoutedEventArgs e)

@@ -70,6 +70,13 @@ public partial class MainView : Window
         };
 
         RootGrid.DataContext = _pedidoViewModel;
+        ThemeManager.RegistrarRaiz(RootGrid);
+        AtualizarIconeTema(ThemeManager.IsDarkMode);
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        this.Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+
+        // Verifica atualizações silenciosamente ao abrir a tela principal (forçando modal se houver nova versão)
+        _ = _pedidoViewModel.AtualizacaoViewModel.VerificarSilenciosoAsync();
 
         _cadastroView = new PedidoCadastroView { DataContext = _pedidoViewModel };
         _cadastroView.OnSolicitarHistorico = () => MostrarConsulta();
@@ -461,6 +468,28 @@ public partial class MainView : Window
             _cadastroView.FocarCodigoProduto();
             args.Handled = true;
             return;
+        }
+    }
+
+    private void OnThemeChanged(bool isDark) => AtualizarIconeTema(isDark);
+
+    private void AtualizarIconeTema(bool isDark)
+    {
+        IconTema.Symbol = isDark ? FluentIcons.Common.Symbol.WeatherSunny : FluentIcons.Common.Symbol.WeatherMoon;
+        Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(BtnTema, isDark ? "Alternar para Modo Claro" : "Alternar para Modo Escuro");
+    }
+
+    private async void BtnTema_Click(object sender, RoutedEventArgs e)
+    {
+        ThemeManager.AlternarTema();
+
+        if (ReferenceEquals(ContentArea.Content, _consultaView))
+        {
+            await _consultaViewModel.PesquisarAsync();
+        }
+        else if (ReferenceEquals(ContentArea.Content, _produtoConsultaView))
+        {
+            await _produtoConsultaViewModel.PesquisarAsync();
         }
     }
 

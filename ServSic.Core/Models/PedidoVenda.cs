@@ -170,44 +170,46 @@ public class PedidoVenda
 
     public string StatusDescricao => OperacaoDescricao;
 
+    public static bool IsDarkTheme { get; set; }
+
     // Cores de Badge para Operação
     public string OperacaoBgColor => OperacaoDescricao switch
     {
-        "ORÇAMENTO" => "#E0F2FE",   // Azul suave
-        "PRÉ-VENDA" => "#EEF2FF",   // Roxo/Índigo suave
-        "VENDA"     => "#F1F5F9",   // Cinza corporativo suave
-        "CANCELADO" => "#FEE2E2",   // Vermelho suave
-        _ => "#F1F5F9"
+        "ORÇAMENTO" => IsDarkTheme ? "#0C4A6E" : "#E0F2FE",   // Azul
+        "PRÉ-VENDA" => IsDarkTheme ? "#312E81" : "#EEF2FF",   // Índigo
+        "VENDA"     => IsDarkTheme ? "#1E3A5F" : "#DBEAFE",   // Azul corporativo distinto
+        "CANCELADO" => IsDarkTheme ? "#450A0A" : "#FEE2E2",   // Vermelho
+        _ => IsDarkTheme ? "#1E293B" : "#F1F5F9"
     };
 
     public string OperacaoFgColor => OperacaoDescricao switch
     {
-        "ORÇAMENTO" => "#0284C7",   // Azul Primário
-        "PRÉ-VENDA" => "#4F46E5",   // Índigo
-        "VENDA"     => "#0B192C",   // Navy Escuro
-        "CANCELADO" => "#DC2626",   // Vermelho
-        _ => "#0B192C"
+        "ORÇAMENTO" => IsDarkTheme ? "#38BDF8" : "#0284C7",
+        "PRÉ-VENDA" => IsDarkTheme ? "#A5B4FC" : "#4F46E5",
+        "VENDA"     => IsDarkTheme ? "#7DD3FC" : "#1D4ED8",
+        "CANCELADO" => IsDarkTheme ? "#FCA5A5" : "#DC2626",
+        _ => IsDarkTheme ? "#CBD5E1" : "#0B192C"
     };
 
     // Cores de Badge para Situação
     public string SituacaoBgColor => SituacaoDescricao switch
     {
-        "PENDENTE"  => "#FEF3C7",   // Âmbar suave
-        "CONCLUIDA" => "#F1F5F9",   // Cinza corporativo suave
-        "FECHADA"   => "#F1F5F9",   // Cinza corporativo suave
-        "FECHADO"   => "#F1F5F9",   // Cinza corporativo suave
-        "CANCELADA" => "#FEE2E2",   // Vermelho suave
-        _ => "#F1F5F9"
+        "PENDENTE"  => IsDarkTheme ? "#451A03" : "#FEF3C7",   // Âmbar
+        "CONCLUIDA" => IsDarkTheme ? "#0F2942" : "#E0F2FE",   // Azul destaque
+        "FECHADA"   => IsDarkTheme ? "#1E293B" : "#E2E8F0",   // Slate
+        "FECHADO"   => IsDarkTheme ? "#1E293B" : "#E2E8F0",   // Slate
+        "CANCELADA" => IsDarkTheme ? "#450A0A" : "#FEE2E2",   // Vermelho
+        _ => IsDarkTheme ? "#1E293B" : "#F1F5F9"
     };
 
     public string SituacaoFgColor => SituacaoDescricao switch
     {
-        "PENDENTE"  => "#B45309",   // Âmbar escuro
-        "CONCLUIDA" => "#0B192C",   // Navy corporativo
-        "FECHADA"   => "#475569",   // Slate escuro
-        "FECHADO"   => "#475569",   // Slate escuro
-        "CANCELADA" => "#DC2626",   // Vermelho
-        _ => "#475569"
+        "PENDENTE"  => IsDarkTheme ? "#FBBF24" : "#B45309",
+        "CONCLUIDA" => IsDarkTheme ? "#38BDF8" : "#0369A1",
+        "FECHADA"   => IsDarkTheme ? "#CBD5E1" : "#334155",
+        "FECHADO"   => IsDarkTheme ? "#CBD5E1" : "#334155",
+        "CANCELADA" => IsDarkTheme ? "#FCA5A5" : "#DC2626",
+        _ => IsDarkTheme ? "#CBD5E1" : "#475569"
     };
 
     public string NumeroFormatado => Pedido > 0 ? $"Nº {Pedido}" : "Novo Pedido";

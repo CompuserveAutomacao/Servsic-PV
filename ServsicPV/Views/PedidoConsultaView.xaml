@@ -186,7 +186,7 @@
                     </ListView.HeaderTemplate>
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="10,7">
+                            <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1" Padding="10,7">
                                 <Grid ColumnSpacing="6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="75"/>
@@ -269,7 +269,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Topo: Identificação do Pedido Selecionado -->
-                    <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                    <Border Grid.Row="0" Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8">
                         <StackPanel Spacing="5">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -336,7 +336,7 @@
                     </Grid>
 
                     <!-- Conteúdo 1: Grade de Produtos do Pedido -->
-                    <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="6"
+                    <Border Grid.Row="2" Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="6"
                             Visibility="{Binding IsAbaProdutos, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Grid>
                             <!-- Estado Vazio de Produtos -->
@@ -377,7 +377,7 @@
                     </Border>
 
                     <!-- Conteúdo 2: Formas de Pagamento e Parcelas do Pedido -->
-                    <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="6"
+                    <Border Grid.Row="2" Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="6"
                             Visibility="{Binding IsAbaPagamentos, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Grid>
                             <!-- Estado Vazio de Pagamentos (Orçamento/Pré-venda em aberto) -->
@@ -418,7 +418,7 @@
                     </Border>
 
                     <!-- Resumo Financeiro de Totais -->
-                    <Border Grid.Row="3" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                    <Border Grid.Row="3" Background="{StaticResource BrushSurfaceSubtle}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="10,8">
                         <StackPanel Spacing="4">
                             <Grid>
                                 <TextBlock Text="Subtotal:" FontSize="12" Foreground="{StaticResource BrushTextSubtle}"/>
@@ -508,7 +508,7 @@
         <!-- 4. Diálogo / Modal de Confirmação de Exclusão Segura -->
         <Grid Grid.Row="0" Grid.RowSpan="4" Background="#80000000"
               Visibility="{Binding IsConfirmacaoExclusaoOpen, Converter={StaticResource BoolToVisibilityConverter}}">
-            <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10"
+            <Border Background="{StaticResource BrushCardBackground}" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10"
                     Width="460" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24">
                 <StackPanel Spacing="16">
                     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">

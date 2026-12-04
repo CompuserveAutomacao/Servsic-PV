@@ -90,7 +90,7 @@
                           SelectionMode="Single">
                     <ListView.HeaderTemplate>
                         <DataTemplate>
-                            <Grid Background="#F1F5F9" Padding="16,10" CornerRadius="6" Margin="0,0,0,4">
+                            <Grid Background="{StaticResource BrushSurfaceSubtle}" Padding="16,10" CornerRadius="6" Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="80"/>
                                     <ColumnDefinition Width="2.5*"/>
@@ -185,13 +185,13 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                    <Border Background="#F1F5F9" CornerRadius="4" Padding="6,2">
+                    <Border Background="{StaticResource BrushSurfaceSubtle}" CornerRadius="4" Padding="6,2">
                         <TextBlock Text="Enter: Selecionar Cliente" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSubtle}"/>
                     </Border>
-                    <Border Background="#F1F5F9" CornerRadius="4" Padding="6,2">
+                    <Border Background="{StaticResource BrushSurfaceSubtle}" CornerRadius="4" Padding="6,2">
                         <TextBlock Text="Esc: Voltar ao Pedido" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSubtle}"/>
                     </Border>
-                    <Border Background="#F1F5F9" CornerRadius="4" Padding="6,2">
+                    <Border Background="{StaticResource BrushSurfaceSubtle}" CornerRadius="4" Padding="6,2">
                         <TextBlock Text="Setas ↑/↓: Navegar na Grade" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSubtle}"/>
                     </Border>
                 </StackPanel>

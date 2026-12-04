@@ -44,8 +44,14 @@
 
         <!-- Painel Direito: Formulário de Autenticação -->
         <Grid Grid.Column="1" Margin="48,24,48,20">
-            <!-- Ações no Canto Superior Direito: Atualizações e Configuração -->
+            <!-- Ações no Canto Superior Direito: Tema, Atualizações e Configuração -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Spacing="4">
+                <Button x:Name="BtnTema"
+                        Click="BtnTema_Click"
+                        Background="Transparent" BorderThickness="0" Padding="8" CornerRadius="6"
+                        ToolTipService.ToolTip="Alternar Modo Claro/Escuro">
+                    <ic:SymbolIcon x:Name="IconTema" Symbol="WeatherMoon" FontSize="19" Foreground="{StaticResource BrushTextSubtle}"/>
+                </Button>
                 <Button Command="{Binding AtualizacaoViewModel.VerificarCommand}"
                         Background="Transparent" BorderThickness="0" Padding="8" CornerRadius="6"
                         ToolTipService.ToolTip="Verificar Atualizações do Sistema">
@@ -127,7 +133,7 @@
             <Border Width="480" 
                     HorizontalAlignment="Center" 
                     VerticalAlignment="Center" 
-                    Background="#FFFFFF" 
+                    Background="{StaticResource BrushCardBackground}" 
                     CornerRadius="10" 
                     BorderBrush="{StaticResource BrushBorder}" 
                     BorderThickness="1" 
@@ -156,7 +162,7 @@
                     <Border Height="1" Background="{StaticResource BrushBorder}"/>
 
                     <!-- Origem do Servcom.dll -->
-                    <Border Background="#F8FAFC" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+                    <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="10,6">
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>

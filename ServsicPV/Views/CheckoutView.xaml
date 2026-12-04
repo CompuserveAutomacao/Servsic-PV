@@ -16,7 +16,7 @@
           Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibilityConverter}}">
 
         <!-- Card Central Modal Proporção Kactosys (Exatamente 950x520, Coluna 340) -->
-        <Border Background="#F8FAFC" 
+        <Border Background="{StaticResource BrushIceBackground}" 
                 BorderBrush="{StaticResource BrushBorder}" 
                 BorderThickness="1" 
                 CornerRadius="10"
@@ -98,7 +98,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- COLUNA ESQUERDA: Pagamentos Vinculados -->
-                    <Border Grid.Column="0" Background="#FFFFFF" CornerRadius="8" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="16">
+                    <Border Grid.Column="0" Background="{StaticResource BrushCardBackground}" CornerRadius="8" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="16">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -173,7 +173,7 @@
                     </Border>
 
                     <!-- COLUNA DIREITA: Registro de Pagamento (Formulário Kactosys) -->
-                    <Border Grid.Column="1" Background="#FFFFFF" CornerRadius="8" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="16">
+                    <Border Grid.Column="1" Background="{StaticResource BrushCardBackground}" CornerRadius="8" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="16">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Spacing="14">
                                 <!-- Título do Formulário -->
@@ -289,7 +289,7 @@
                                         </Grid>
 
                                         <!-- Prévia das Parcelas Calculadas -->
-                                        <Border Background="#F8FAFC" CornerRadius="6" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="10">
+                                        <Border Background="{StaticResource BrushIceBackground}" CornerRadius="6" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" Padding="10">
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="PREVISÃO DAS PARCELAS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource BrushServsicBlue}" Margin="0,0,0,2"/>
                                                 <ListView ItemsSource="{Binding PreviaParcelas}" SelectionMode="None" MaxHeight="90" Padding="0">
@@ -352,7 +352,7 @@
                 <!-- ============================================================== -->
                 <!-- 2. RODAPÉ DE TOTAIS E BOTÕES DE AÇÃO (ESTILO KACTOSYS)         -->
                 <!-- ============================================================== -->
-                <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="16,10" CornerRadius="0,0,10,10">
+                <Border Grid.Row="2" Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="16,10" CornerRadius="0,0,10,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

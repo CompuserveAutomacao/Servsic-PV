@@ -170,20 +170,20 @@
                                     <!-- Linha 1: Nome, Código, Documento, Telefone -->
                                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Pedido.Cliente}" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource BrushTextDark}"/>
-                                        <Border Background="#F1F5F9" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                                        <Border Background="{StaticResource BrushSurfaceSubtle}" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
                                             <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSubtle}">
                                                 <Run Text="Cód: "/><Run Text="{Binding Pedido.LkCliente}"/>
                                             </TextBlock>
                                         </Border>
 
                                         <!-- Documento (CPF / CNPJ) -->
-                                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
+                                        <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
                                                 Visibility="{Binding Pedido.DocFormatado, Converter={StaticResource StringToVisibilityConverter}}">
                                             <TextBlock Text="{Binding Pedido.DocFormatado}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSubtle}"/>
                                         </Border>
 
                                         <!-- Telefone / Celular -->
-                                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
+                                        <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center"
                                                 Visibility="{Binding Pedido.TelFormatado, Converter={StaticResource StringToVisibilityConverter}}">
                                             <TextBlock Text="{Binding Pedido.TelFormatado}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSubtle}"/>
                                         </Border>
@@ -280,8 +280,8 @@
                     </Grid>
                 </Border>
 
-                <!-- 2. Grade de Produtos e Inserção de Itens (Fundo Azul Suave) -->
-                <Border Grid.Row="2" Background="#F0F7FF" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="8" Padding="16,14">
+                <!-- 2. Grade de Produtos e Inserção de Itens -->
+                <Border Grid.Row="2" Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="16,14">
                     <Grid RowSpacing="12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/> <!-- 0. Cabeçalho do Card -->
@@ -352,14 +352,14 @@
                                         CornerRadius="6"
                                         BorderThickness="1.5"
                                         BorderBrush="{StaticResource BrushServsicBlue}"
-                                        Background="#FFFFFF"
+                                        Background="{StaticResource BrushCardBackground}"
                                         Foreground="{StaticResource BrushServsicBlue}"
                                         ToolTipService.ToolTip="Iniciar Novo Pedido ou Orçamento (F7 / F2)">
                                     <Button.Resources>
-                                        <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E0F2FE"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#BAE6FD"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundFocused" Color="#E0F2FE"/>
+                                        <StaticResource x:Key="ButtonBackground" ResourceKey="BrushCardBackground"/>
+                                        <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BrushServsicBlueSoft"/>
+                                        <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BrushServsicBlueSoft"/>
+                                        <StaticResource x:Key="ButtonBackgroundFocused" ResourceKey="BrushServsicBlueSoft"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrush" Color="#0284C7"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#0284C7"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0369A1"/>
@@ -384,14 +384,14 @@
                                         CornerRadius="6"
                                         BorderThickness="1.5"
                                         BorderBrush="{StaticResource BrushServsicBlue}"
-                                        Background="#FFFFFF"
+                                        Background="{StaticResource BrushCardBackground}"
                                         Foreground="{StaticResource BrushServsicBlue}"
                                         ToolTipService.ToolTip="Consultar e Selecionar Produtos (F4)">
                                     <Button.Resources>
-                                        <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E0F2FE"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#BAE6FD"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundFocused" Color="#E0F2FE"/>
+                                        <StaticResource x:Key="ButtonBackground" ResourceKey="BrushCardBackground"/>
+                                        <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BrushServsicBlueSoft"/>
+                                        <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BrushServsicBlueSoft"/>
+                                        <StaticResource x:Key="ButtonBackgroundFocused" ResourceKey="BrushServsicBlueSoft"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrush" Color="#0284C7"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#0284C7"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0369A1"/>
@@ -416,14 +416,14 @@
                                         CornerRadius="6"
                                         BorderThickness="1.5"
                                         BorderBrush="{StaticResource BrushServsicBlue}"
-                                        Background="#FFFFFF"
+                                        Background="{StaticResource BrushCardBackground}"
                                         Foreground="{StaticResource BrushServsicBlue}"
                                         ToolTipService.ToolTip="Inserir ou editar observações do pedido (F5)">
                                     <Button.Resources>
-                                        <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E0F2FE"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#BAE6FD"/>
-                                        <SolidColorBrush x:Key="ButtonBackgroundFocused" Color="#E0F2FE"/>
+                                        <StaticResource x:Key="ButtonBackground" ResourceKey="BrushCardBackground"/>
+                                        <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BrushServsicBlueSoft"/>
+                                        <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BrushServsicBlueSoft"/>
+                                        <StaticResource x:Key="ButtonBackgroundFocused" ResourceKey="BrushServsicBlueSoft"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrush" Color="#0284C7"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#0284C7"/>
                                         <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0369A1"/>
@@ -476,7 +476,7 @@
                                 <TextBox Text="{Binding PrecoUnitarioTexto, Mode=OneWay}"
                                          IsReadOnly="True"
                                          IsTabStop="False"
-                                         Background="#F8FAFC"
+                                         Background="{StaticResource BrushIceBackground}"
                                          FontWeight="SemiBold"
                                          Foreground="{StaticResource BrushTextDark}"
                                          PlaceholderText="R$ 0,00"
@@ -550,7 +550,7 @@
                         <!-- Faixa Informativa: Margem de Desconto Restante para o Vendedor Ofertar -->
                         <Border Grid.Row="2" 
                                 Visibility="{Binding HasMargemDescontoItemVisivel, Converter={StaticResource BoolToVisibilityConverter}}"
-                                Background="#FFFFFF" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="6"
+                                Background="{StaticResource BrushCardBackground}" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="6"
                                 Padding="12,6" Margin="0,-4,0,2">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -622,8 +622,8 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#FFFFFF" 
-                                            BorderBrush="#E2E8F0" 
+                                    <Border Background="{StaticResource BrushCardBackground}" 
+                                            BorderBrush="{StaticResource BrushBorder}" 
                                             BorderThickness="1" 
                                             CornerRadius="6" 
                                             Padding="12,8" 
@@ -641,7 +641,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <!-- 0. Código -->
-                                            <Border Grid.Column="0" Background="#F8FAFC" CornerRadius="4" Padding="5,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <Border Grid.Column="0" Background="{StaticResource BrushIceBackground}" CornerRadius="4" Padding="5,2" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding CodigoExibicao}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextDark}"/>
                                             </Border>
 
@@ -655,7 +655,7 @@
                                             <Button Grid.Column="3" 
                                                     IsEnabled="{Binding DataContext.IsEdicaoPermitida, ElementName=RootView}"
                                                     Click="BtnAbrirEdicaoQuantidade_Click"
-                                                    Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1"
+                                                    Background="{StaticResource BrushSurfaceSubtle}" BorderBrush="#CBD5E1" BorderThickness="1"
                                                     CornerRadius="4" Padding="4,1" Height="24" MinWidth="0" MinHeight="0"
                                                     VerticalAlignment="Center" HorizontalAlignment="Center"
                                                     ToolTipService.ToolTip="Clique para alterar a quantidade deste item">
@@ -694,7 +694,7 @@
                                                                         Click="BtnModalDiminuirQtd_Click"
                                                                         Width="38" Height="34" 
                                                                         CornerRadius="4" 
-                                                                        Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1"
+                                                                        Background="{StaticResource BrushIceBackground}" BorderBrush="#CBD5E1" BorderThickness="1"
                                                                         FontWeight="Bold" FontSize="15" Foreground="{StaticResource BrushTextDark}"
                                                                         ToolTipService.ToolTip="Diminuir 1 unidade"/>
 
@@ -714,13 +714,13 @@
                                                                         Click="BtnModalAumentarQtd_Click"
                                                                         Width="38" Height="34" 
                                                                         CornerRadius="4" 
-                                                                        Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1"
+                                                                        Background="{StaticResource BrushIceBackground}" BorderBrush="#CBD5E1" BorderThickness="1"
                                                                         FontWeight="Bold" FontSize="15" Foreground="{StaticResource BrushTextDark}"
                                                                         ToolTipService.ToolTip="Aumentar 1 unidade"/>
                                                             </Grid>
 
                                                             <!-- Prévia do Subtotal Recalculado -->
-                                                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="8,6">
+                                                            <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="4" Padding="8,6">
                                                                 <Grid>
                                                                     <Grid.ColumnDefinitions>
                                                                         <ColumnDefinition Width="*"/>
@@ -844,7 +844,7 @@
                 <Border Grid.Row="0" Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                     <StackPanel Spacing="8">
                         <!-- Seletor Segmentado Orçamento / Pré-Venda -->
-                        <Border Background="#F1F5F9" CornerRadius="8" Padding="3" BorderBrush="#E2E8F0" BorderThickness="1">
+                        <Border Background="{StaticResource BrushSurfaceSubtle}" CornerRadius="8" Padding="3" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1">
                             <Grid ColumnSpacing="4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -910,7 +910,7 @@
                         </Border>
 
                         <!-- Dados do Pedido / Orçamento (Nº e Emissão) -->
-                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                        <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="12,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -995,7 +995,7 @@
 
                                 <!-- Margem Disponível do Desconto Geral (Antes dos edits) -->
                                 <Border Visibility="{Binding HasMargemDescontoGeralVisivel, Converter={StaticResource BoolToVisibilityConverter}}"
-                                        Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6"
+                                        Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6"
                                         Padding="8,5" Margin="0,0,0,2">
                                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                         <ic:SymbolIcon Symbol="Tag" FontSize="13" Foreground="{Binding BrushMargemDescontoGeral}"/>
@@ -1098,7 +1098,7 @@
                                     <SolidColorBrush x:Key="ButtonBackground" Color="#0284C7"/>
                                     <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#0B192C"/>
                                     <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#0B192C"/>
-                                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#E2E8F0"/>
+                                    <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="BrushBorder"/>
                                     <SolidColorBrush x:Key="ButtonForeground" Color="#FFFFFF"/>
                                     <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF"/>
                                     <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF"/>
@@ -1198,7 +1198,7 @@
               Visibility="{Binding IsCadastroRapidoClienteOpen, Converter={StaticResource BoolToVisibilityConverter}}"
               Padding="24">
 
-            <Border Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
+            <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
                     MaxWidth="780" MaxHeight="660" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Padding="24">
                 <Grid RowSpacing="14">
@@ -1226,7 +1226,7 @@
                     </Grid>
 
                     <!-- Seletor de Tipo de Pessoa (Física x Jurídica) -->
-                    <Border Grid.Row="1" Background="#F1F5F9" CornerRadius="8" Padding="4" HorizontalAlignment="Left">
+                    <Border Grid.Row="1" Background="{StaticResource BrushSurfaceSubtle}" CornerRadius="8" Padding="4" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <!-- Pessoa Física -->
                             <Button Command="{Binding SelecionarPessoaFisicaCommand}"
@@ -1443,7 +1443,7 @@
                     </ScrollViewer>
 
                     <!-- Mensagem Normal de Retorno -->
-                    <Border Grid.Row="3" CornerRadius="6" Padding="12,8" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1"
+                    <Border Grid.Row="3" CornerRadius="6" Padding="12,8" Background="{StaticResource BrushSurfaceSubtle}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1"
                             Visibility="{Binding IsCadastroDuplicadoBloqueado, Converter={StaticResource InverseBoolToVisibilityConverter}}">
                         <TextBlock Text="{Binding CadastroRapidoMensagem}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextDark}"
                                    Visibility="{Binding CadastroRapidoMensagem, Converter={StaticResource StringToVisibilityConverter}}"/>
@@ -1502,7 +1502,7 @@
               Visibility="{Binding IsConfirmarAlteracaoTipoOpen, Converter={StaticResource BoolToVisibilityConverter}}"
               KeyDown="ModalConfirmarTipo_KeyDown"
               Padding="24">
-            <Border Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
+            <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
                     MaxWidth="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24">
                 <StackPanel Spacing="18">
                     <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
@@ -1560,7 +1560,7 @@
               Visibility="{Binding IsObservacoesOpen, Converter={StaticResource BoolToVisibilityConverter}}"
               KeyDown="ModalObservacoes_KeyDown"
               Padding="24">
-            <Border Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
+            <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
                     Width="500" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24">
                 <StackPanel Spacing="16">
                     <Grid>
@@ -1616,7 +1616,7 @@
               Visibility="{Binding IsConfirmarSalvarPendenteOpen, Converter={StaticResource BoolToVisibilityConverter}}"
               KeyDown="ModalSalvarPendente_KeyDown"
               Padding="16">
-            <Border Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
+            <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
                     MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
                 <StackPanel Spacing="16">
                     <!-- Cabeçalho Responsivo -->
@@ -1704,7 +1704,7 @@
               Visibility="{Binding IsLiberacaoGerenteOpen, Converter={StaticResource BoolToVisibilityConverter}}"
               KeyDown="ModalLiberacaoGerente_KeyDown"
               Padding="16">
-            <Border Background="#FFFFFF" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
+            <Border Background="{StaticResource BrushCardBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="12"
                     MaxWidth="490" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
                 <StackPanel Spacing="14">
                     <!-- Cabeçalho Responsivo com quebra automática de texto -->
@@ -1841,7 +1841,7 @@
               Background="#750B192C"
               Visibility="{Binding IsDecisaoOrcamentoOpen, Converter={StaticResource BoolToVisibilityConverter}}"
               Padding="16">
-            <Border Background="#FFFFFF"
+            <Border Background="{StaticResource BrushCardBackground}"
                     BorderBrush="{StaticResource BrushBorder}"
                     BorderThickness="1"
                     CornerRadius="12"
@@ -1866,7 +1866,7 @@
                     </Grid>
 
                     <!-- Card de Resumo do Orçamento -->
-                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                         <Grid RowSpacing="6">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -1989,7 +1989,7 @@
                                 HorizontalAlignment="Stretch"
                                 CornerRadius="8"
                                 BorderThickness="1"
-                                BorderBrush="#E2E8F0"
+                                BorderBrush="{StaticResource BrushBorder}"
                                 Padding="16,0"
                                 ToolTipService.ToolTip="Concluir sem imprimir nem gerar PDF e iniciar novo atendimento">
                             <Button.Resources>

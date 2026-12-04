@@ -12,7 +12,7 @@
         <Border Background="#80000000"/>
 
         <!-- Janela Modal Centralizada -->
-        <Border Background="#FFFFFF"
+        <Border Background="{StaticResource BrushCardBackground}"
                 CornerRadius="12"
                 BorderBrush="{StaticResource BrushBorder}"
                 BorderThickness="1"
@@ -41,13 +41,14 @@
                                 <ic:SymbolIcon Symbol="ArrowSync" Foreground="{StaticResource BrushServsicBlueLight}" FontSize="18"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="ATUALIZAÇÃO DISPONÍVEL" FontSize="14" FontFamily="Segoe UI Semibold" FontWeight="Bold" Foreground="#FFFFFF"/>
-                                <TextBlock Text="Uma nova versão do SERVSIC PV está pronta para instalação" FontSize="11" Foreground="#94A3B8"/>
+                                <TextBlock Text="ATUALIZAÇÃO OBRIGATÓRIA" FontSize="14" FontFamily="Segoe UI Semibold" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                <TextBlock Text="Uma nova versão do SERVSIC PV está disponível. Atualize para continuar." FontSize="11" Foreground="#94A3B8"/>
                             </StackPanel>
                         </StackPanel>
 
                         <Button Grid.Column="1" Command="{Binding FecharCommand}" 
                                 IsEnabled="{Binding CanClose}"
+                                Visibility="{Binding CanClose, Converter={StaticResource BoolToVisibilityConverter}}"
                                 Background="Transparent" BorderThickness="0" Padding="6" CornerRadius="6"
                                 ToolTipService.ToolTip="Fechar (Esc)">
                             <ic:SymbolIcon Symbol="Dismiss" Foreground="#94A3B8" FontSize="16"/>
@@ -59,7 +60,7 @@
                 <ScrollViewer Grid.Row="1" Padding="20,16" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="14">
                         <!-- Badges de Versão (Atual -> Nova) -->
-                        <Border Background="#F8FAFC" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                        <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -88,7 +89,7 @@
                                 <TextBlock Text="Novidades e melhorias desta versão:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource BrushTextDark}"/>
                             </StackPanel>
 
-                            <Border Background="#F8FAFC" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="12,10" MinHeight="100" MaxHeight="180">
+                            <Border Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="12,10" MinHeight="100" MaxHeight="180">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <TextBlock Text="{Binding Changelog}" FontSize="12" Foreground="{StaticResource BrushTextDark}" TextWrapping="Wrap" LineHeight="18"/>
                                 </ScrollViewer>
@@ -113,7 +114,7 @@
                 </ScrollViewer>
 
                 <!-- 3. Rodapé de Ações -->
-                <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="18,12" CornerRadius="0,0,12,12">
+                <Border Grid.Row="2" Background="{StaticResource BrushIceBackground}" BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="18,12" CornerRadius="0,0,12,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -124,13 +125,14 @@
                         <!-- Informação de segurança -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                             <ic:SymbolIcon Symbol="ShieldCheckmark" FontSize="14" Foreground="{StaticResource BrushSuccess}"/>
-                            <TextBlock Text="Conexão e dados protegidos" FontSize="11" Foreground="{StaticResource BrushTextSubtle}"/>
+                            <TextBlock Text="Atualização necessária para continuar" FontSize="11" Foreground="{StaticResource BrushTextSubtle}"/>
                         </StackPanel>
 
-                        <!-- Botão Lembrar Mais Tarde -->
+                        <!-- Botão Lembrar Mais Tarde (oculto quando atualização é obrigatória) -->
                         <Button Grid.Column="1" 
                                 Command="{Binding FecharCommand}" 
                                 IsEnabled="{Binding CanClose}"
+                                Visibility="{Binding CanClose, Converter={StaticResource BoolToVisibilityConverter}}"
                                 Style="{StaticResource BtnSecondary}" 
                                 Height="36" 
                                 Margin="0,0,10,0">

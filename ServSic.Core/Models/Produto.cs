@@ -104,15 +104,33 @@ public class Produto
     public bool HasEstoqueDeposito => EstoqueDeposito > 0;
     public string StatusEstoqueDescricao => HasEstoque ? $"{Estoque:N2} {Unidade}" : "Sem Estoque (0)";
 
+    public static bool IsDarkTheme { get; set; }
+
     // Helpers visuais modernos para badges e cards de estoque
-    public string EstoqueBadgeBg => HasEstoque ? "#ECFDF5" : "#FEF2F2";
-    public string EstoqueBadgeBorder => HasEstoque ? "#A7F3D0" : "#FECACA";
-    public string EstoqueBadgeHeaderColor => HasEstoque ? "#047857" : "#DC2626";
-    public string EstoqueBadgeForeground => HasEstoque ? "#065F46" : "#991B1B";
-    public string EstoqueBadgeDotColor => HasEstoque ? "#059669" : "#DC2626";
-    public string CardBackground => HasEstoque ? "#FFFFFF" : "#FEF2F2";
-    public string CardBorderBrush => HasEstoque ? "#E2E8F0" : "#FCA5A5";
-    public string NomeForeground => HasEstoque ? "#0F172A" : "#DC2626";
+    public string EstoqueBadgeBg => HasEstoque
+        ? (IsDarkTheme ? "#1E293B" : "#ECFDF5")
+        : (IsDarkTheme ? "#450A0A" : "#FEF2F2");
+    public string EstoqueBadgeBorder => HasEstoque
+        ? (IsDarkTheme ? "#475569" : "#A7F3D0")
+        : (IsDarkTheme ? "#EF4444" : "#FECACA");
+    public string EstoqueBadgeHeaderColor => HasEstoque
+        ? (IsDarkTheme ? "#94A3B8" : "#047857")
+        : (IsDarkTheme ? "#FCA5A5" : "#DC2626");
+    public string EstoqueBadgeForeground => HasEstoque
+        ? (IsDarkTheme ? "#FFFFFF" : "#065F46")
+        : (IsDarkTheme ? "#FCA5A5" : "#991B1B");
+    public string EstoqueBadgeDotColor => HasEstoque
+        ? (IsDarkTheme ? "#38BDF8" : "#059669")
+        : "#DC2626";
+    public string CardBackground => HasEstoque
+        ? (IsDarkTheme ? "#111827" : "#FFFFFF")
+        : (IsDarkTheme ? "#450A0A" : "#FEF2F2");
+    public string CardBorderBrush => HasEstoque
+        ? (IsDarkTheme ? "#334155" : "#E2E8F0")
+        : (IsDarkTheme ? "#EF4444" : "#FCA5A5");
+    public string NomeForeground => HasEstoque
+        ? (IsDarkTheme ? "#F1F5F9" : "#0F172A")
+        : (IsDarkTheme ? "#FCA5A5" : "#DC2626");
 
     public string FabricanteFormatado => !string.IsNullOrWhiteSpace(Fabricante) ? Fabricante.Trim() : "Sem marca/fabricante";
     public bool HasFabricante => !string.IsNullOrWhiteSpace(Fabricante);
