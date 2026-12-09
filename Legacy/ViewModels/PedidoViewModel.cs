@@ -25,6 +25,8 @@ public class PedidoViewModel : ViewModelBase
     private readonly ImpressaoTermicaService _impressaoTermicaService = new();
     private readonly CupomFormatadorService _cupomFormatadorService = new();
     private readonly ConfiguracaoVendaService _configuracaoVendaService = new();
+    private readonly ParametrosVendaService _parametrosVendaService = new();
+    private readonly VendaFinalizacaoService _vendaFinalizacaoService = new();
     private readonly AuthService _authService = new();
     private readonly PedidoPdfService _pedidoPdfService = new();
     private readonly System.Collections.Generic.List<int> _solicitacoesLiberadasNesteAtendimento = new();
@@ -51,6 +53,8 @@ public class PedidoViewModel : ViewModelBase
     private decimal _quantidadeInput = 1m;
     private string _quantidadeTexto = "1";
     private decimal _vlUnitarioInput = 0m;
+    private string _vlUnitarioInputTexto = "0,00";
+    private bool _permitirAlterarPrecoVenda;
     private decimal _descontoItemInput = 0m;
     private string _descontoItemTexto = "0";
     private decimal _descontoItemPercentualInput = 0m;
@@ -289,7 +293,41 @@ public class PedidoViewModel : ViewModelBase
     public decimal VlUnitarioInput
     {
         get => _vlUnitarioInput;
-        set => SetProperty(ref _vlUnitarioInput, value);
+        set
+        {
+            if (SetProperty(ref _vlUnitarioInput, value))
+            {
+                _vlUnitarioInputTexto = value > 0 ? value.ToString("N2") : "0,00";
+                OnPropertyChanged(nameof(VlUnitarioInputTexto));
+            }
+        }
+    }
+
+    public string VlUnitarioInputTexto
+    {
+        get => _vlUnitarioInputTexto;
+        set => SetProperty(ref _vlUnitarioInputTexto, value);
+    }
+
+    public bool PermitirAlterarPrecoVenda
+    {
+        get => _permitirAlterarPrecoVenda || _parametrosVendaService.ObterConfiguracao().PermitirAlterarPrecoVenda;
+        private set => SetProperty(ref _permitirAlterarPrecoVenda, value);
+    }
+
+    public bool PermitirFinalizarVenda => _parametrosVendaService.ObterConfiguracao().PermitirFinalizarVenda;
+
+    public void AtualizarParametrosVenda(ParametrosVendaConfig config)
+    {
+        _parametrosVendaService.SalvarConfiguracao(config);
+        _permitirAlterarPrecoVenda = config.PermitirAlterarPrecoVenda;
+        OnPropertyChanged(nameof(PermitirAlterarPrecoVenda));
+        OnPropertyChanged(nameof(PermitirFinalizarVenda));
+
+        if (!config.PermitirFinalizarVenda && !IsEdicaoBloqueada && IsModoVenda)
+        {
+            DefinirTipo("P");
+        }
     }
 
     public string TipoDescontoItem
@@ -644,6 +682,7 @@ public class PedidoViewModel : ViewModelBase
                     OnPropertyChanged(nameof(PrecoUnitarioTexto));
                 }
                 OnPropertyChanged(nameof(HasProdutoSelecionado));
+                OnPropertyChanged(nameof(PodeAdicionarItem));
                 NotificarStatusEstoque();
                 RecalcularMargemDescontoItem();
             }
@@ -651,6 +690,7 @@ public class PedidoViewModel : ViewModelBase
     }
 
     public bool HasProdutoSelecionado => ProdutoSelecionado != null;
+    public bool PodeAdicionarItem => IsEdicaoPermitida && HasProdutoSelecionado;
 
     // --- Indicadores de Estoque do Produto Selecionado na Interface ---
     public bool HasEstoqueSuficiente => HasProdutoSelecionado && (ProdutoSelecionado?.Estoque ?? 0) >= QuantidadeInput && (ProdutoSelecionado?.Estoque ?? 0) > 0;
@@ -891,6 +931,8 @@ public class PedidoViewModel : ViewModelBase
     public System.Collections.ObjectModel.ObservableCollection<PedidoItem> Itens => Pedido.Itens;
 
     public bool IsOrcamento => string.Equals(Pedido?.Status, "O", StringComparison.OrdinalIgnoreCase);
+    public bool IsPreVenda => string.Equals(Pedido?.Status, "P", StringComparison.OrdinalIgnoreCase);
+    public bool IsModoVenda => string.Equals(Pedido?.Status, "V", StringComparison.OrdinalIgnoreCase);
     public bool IsVenda => !IsOrcamento;
     public string TituloTela => "Pedido de Venda";
 
@@ -928,7 +970,33 @@ public class PedidoViewModel : ViewModelBase
         ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 255, 255, 255))
         : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 100, 116, 139));
 
-    public string TipoDocumentoDescricao => IsOrcamento ? "ORÇAMENTO" : "PRÉ-VENDA";
+    public string TipoDocumentoDescricao => (!HasItens && (Pedido?.Controle ?? 0) <= 0)
+        ? "LIVRE"
+        : (IsOrcamento ? "ORÇAMENTO" : (IsModoVenda ? "VENDA" : "PRÉ-VENDA"));
+
+    public System.Windows.Media.Brush BrushPreVendaBackground => IsPreVenda
+        ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 2, 132, 199))
+        : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 30, 41, 59));
+
+    public System.Windows.Media.Brush BrushPreVendaForeground => IsPreVenda
+        ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 255, 255, 255))
+        : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 148, 163, 184));
+
+    public System.Windows.Media.Brush BrushOrcamentoChipBackground => IsOrcamento
+        ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 2, 132, 199))
+        : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 30, 41, 59));
+
+    public System.Windows.Media.Brush BrushOrcamentoChipForeground => IsOrcamento
+        ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 255, 255, 255))
+        : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 148, 163, 184));
+
+    public System.Windows.Media.Brush BrushModoVendaBackground => IsModoVenda
+        ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 2, 132, 199))
+        : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 30, 41, 59));
+
+    public System.Windows.Media.Brush BrushModoVendaForeground => IsModoVenda
+        ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 255, 255, 255))
+        : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 148, 163, 184));
 
     public System.Windows.Media.Brush BrushTipoBadgeBackground => IsOrcamento
         ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 2, 132, 199))
@@ -1327,6 +1395,7 @@ public class PedidoViewModel : ViewModelBase
     public ICommand LimparClienteCommand { get; }
     public ICommand AlternarTipoCommand { get; }
     public ICommand SelecionarOrcamentoCommand { get; }
+    public ICommand SelecionarPreVendaCommand { get; }
     public ICommand SelecionarVendaCommand { get; }
     public ICommand ConfirmarAlteracaoTipoCommand { get; }
     public ICommand CancelarAlteracaoTipoCommand { get; }
@@ -1473,12 +1542,37 @@ public class PedidoViewModel : ViewModelBase
                     Pedido.Pagamentos.Add(p);
                 }
 
-                // Status no balcão: 'O' para Orçamento, 'P' para Pedido de Venda / Pré-Venda
-                Pedido.Status = Pedido.IsOrcamento ? "O" : "P";
-                Pedido.Venda = 0; // Balcão: não finaliza fiscalmente
+                string statusAtual = string.Equals(Pedido.Status, "O", StringComparison.OrdinalIgnoreCase)
+                    ? "O"
+                    : (PermitirFinalizarVenda && string.Equals(Pedido.Status, "V", StringComparison.OrdinalIgnoreCase) ? "V" : "P");
+                Pedido.Status = statusAtual;
+                Pedido.Venda = 0; // Sempre grava inicialmente com Venda = 0
 
                 decimal troco = _checkoutViewModel.ValorTroco;
                 await ExecutarGravacaoPedidoAsync();
+
+                if (string.Equals(statusAtual, "V", StringComparison.OrdinalIgnoreCase))
+                {
+                    var resultadoSp = await _vendaFinalizacaoService.FinalizarVendaAsync(
+                        pedido: Pedido.Pedido,
+                        idEmpresa: Pedido.IdEmpresa,
+                        lkUsuario: UsuarioLogado?.Controle ?? 1,
+                        lkCaixa: Pedido.LkCaixa > 0 ? Pedido.LkCaixa : 1,
+                        terminal: "LEGACY:PDV",
+                        converterPreVenda: false,
+                        converterOrcamento: false);
+
+                    if (!resultadoSp.Sucesso)
+                    {
+                        _checkoutViewModel.Mensagem = resultadoSp.Mensagem;
+                        _checkoutViewModel.IsOpen = true;
+                        IsCheckoutOpen = true;
+                        return;
+                    }
+
+                    Pedido.Status = "V";
+                    Pedido.Venda = 1;
+                }
 
                 _checkoutViewModel.IsOpen = false;
                 IsCheckoutOpen = false;
@@ -1509,7 +1603,7 @@ public class PedidoViewModel : ViewModelBase
         AbrirCheckoutCommand = new RelayCommand(async _ => await AbrirCheckoutAsync());
         FecharCheckoutCommand = new RelayCommand(_ => FecharCheckout());
 
-        NovoCommand = new RelayCommand(_ => SolicitarNovoPedido());
+        NovoCommand = new RelayCommand(async _ => await SolicitarNovoPedidoAsync());
         SalvarPendenteCommand = new RelayCommand(async _ => await SalvarPedidoPendenteDiretoAsync());
         ConfirmarSalvarPendenteCommand = new RelayCommand(async _ => await ConfirmarSalvarPendenteAsync());
         DescartarEContinuarCommand = new RelayCommand(_ => DescartarEContinuar());
@@ -1522,9 +1616,10 @@ public class PedidoViewModel : ViewModelBase
         AbrirConsultaProdutoCommand = new RelayCommand(_ => AbrirConsultaProduto());
         BuscarClienteRapidoCommand = new RelayCommand(async _ => await BuscarClienteRapidoAsync());
         LimparClienteCommand = new RelayCommand(_ => LimparCliente());
-        AlternarTipoCommand = new RelayCommand(async _ => await SelecionarTipoAsync(IsOrcamento ? "P" : "O"));
+        AlternarTipoCommand = new RelayCommand(async _ => await SelecionarTipoAsync(IsOrcamento ? "P" : (IsPreVenda ? "V" : "O")));
         SelecionarOrcamentoCommand = new RelayCommand(async _ => await SelecionarTipoAsync("O"));
-        SelecionarVendaCommand = new RelayCommand(async _ => await SelecionarTipoAsync("P"));
+        SelecionarPreVendaCommand = new RelayCommand(async _ => await SelecionarTipoAsync("P"));
+        SelecionarVendaCommand = new RelayCommand(async _ => await SelecionarTipoAsync("V"));
         ConfirmarAlteracaoTipoCommand = new RelayCommand(_ => ConfirmarAlteracaoTipo());
         CancelarAlteracaoTipoCommand = new RelayCommand(_ => CancelarAlteracaoTipo());
         AlternarTipoDescontoItemCommand = new RelayCommand(_ => AlternarTipoDescontoItem());
@@ -1609,7 +1704,9 @@ public class PedidoViewModel : ViewModelBase
         }
     }
 
-    public void SolicitarNovoPedido()
+    public void SolicitarNovoPedido() => _ = SolicitarNovoPedidoAsync();
+
+    public async Task SolicitarNovoPedidoAsync()
     {
         if (!TemDadosNaoSalvos)
         {
@@ -1617,11 +1714,11 @@ public class PedidoViewModel : ViewModelBase
             return;
         }
 
-        AcaoPendente = TipoAcaoPendenteAposSalvar.NovoPedido;
-        _callbackAcaoPendente = () => NovoPedido(preservarMensagem: true);
-        string tipoNome = IsOrcamento ? "Orçamento" : "Pré-Venda";
-        MensagemConfirmacaoSalvarPendente = $"Existe um {tipoNome} aberto com {Pedido.Itens.Count} item(ns) no valor total de {Pedido.Total:C2}.\n\nDeseja salvá-lo como PENDENTE para não perder o atendimento antes de iniciar um novo pedido?";
-        IsConfirmarSalvarPendenteOpen = true;
+        bool sucesso = await SalvarPedidoPendenteAsync();
+        if (sucesso)
+        {
+            NovoPedido(preservarMensagem: true);
+        }
     }
 
     public void SolicitarCarregarPedido(int controle, Action<int> executarCarga)
@@ -2060,7 +2157,7 @@ public class PedidoViewModel : ViewModelBase
 
         var novoPedido = new PedidoVenda
         {
-            Status = "P",
+            Status = PermitirFinalizarVenda ? "V" : "P",
             Data = DateTime.Today,
             HoraIni = DateTime.Now.ToString("HH:mm"),
             LkUsuario = UsuarioLogado?.Controle,
@@ -2200,51 +2297,39 @@ public class PedidoViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(tipo)) tipo = "O";
         tipo = tipo.Trim().ToUpperInvariant();
-        if (tipo != "O" && tipo != "P") tipo = "O";
+        if (tipo != "O" && tipo != "P" && tipo != "V") tipo = "P";
 
         Pedido.Status = tipo;
         Pedido.Venda = 0;
         NotificarAlteracaoTipo();
     }
 
-    public async Task SelecionarTipoAsync(string tipo)
+    public Task SelecionarTipoAsync(string tipo)
     {
         if (IsEdicaoBloqueada)
         {
-            ExibirMensagem("Venda concluída não permite alternar entre Orçamento e Pré-Venda.", false, 4000);
-            return;
+            ExibirMensagem("Venda concluída não permite alterar o tipo de operação.", false, 4000);
+            return Task.CompletedTask;
         }
 
         if (string.IsNullOrWhiteSpace(tipo)) tipo = "P";
         tipo = tipo.Trim().ToUpperInvariant();
         if (tipo != "O" && tipo != "P" && tipo != "V") tipo = "P";
+        if (tipo == "V" && !PermitirFinalizarVenda) tipo = "P";
 
-        if (string.Equals(Pedido.Status, tipo, StringComparison.OrdinalIgnoreCase)) return;
-
-        bool novoIsOrcamento = tipo == "O";
-        bool permite = await _configuracaoVendaService.PermiteEstoqueInsuficienteAsync(novoIsOrcamento);
-        if (!permite && Pedido.Itens.Count > 0)
-        {
-            var itensPorProduto = Pedido.Itens.GroupBy(i => i.LkProduto);
-            foreach (var grp in itensPorProduto)
-            {
-                decimal qtdTotal = grp.Sum(i => i.Quantidade);
-                decimal estoqueAtual = await _produtoService.ObterEstoqueAtualAsync(grp.Key);
-                if (qtdTotal > estoqueAtual)
-                {
-                    string nomeDestino = novoIsOrcamento ? "Orçamento" : "Pré-Venda";
-                    ExibirMensagem($"Não é possível alterar para {nomeDestino}: o item '{grp.First().Produto}' possui quantidade ({qtdTotal:N2}) maior que o estoque ({estoqueAtual:N2}). Operação com estoque insuficiente bloqueada pelo ERP.", false, 7000);
-                    return;
-                }
-            }
-        }
+        if (string.Equals(Pedido.Status, tipo, StringComparison.OrdinalIgnoreCase))
+            return Task.CompletedTask;
 
         DefinirTipo(tipo);
+        return Task.CompletedTask;
     }
 
     public void AlternarTipo(object? _ = null)
     {
-        _ = SelecionarTipoAsync(IsOrcamento ? "P" : "O");
+        string proximo = PermitirFinalizarVenda
+            ? (IsOrcamento ? "P" : (IsPreVenda ? "V" : "O"))
+            : (IsOrcamento ? "P" : "O");
+        _ = SelecionarTipoAsync(proximo);
     }
 
     public void SolicitarAlteracaoTipo(string tipo)
@@ -2271,9 +2356,17 @@ public class PedidoViewModel : ViewModelBase
     private void NotificarAlteracaoTipo()
     {
         OnPropertyChanged(nameof(IsOrcamento));
+        OnPropertyChanged(nameof(IsPreVenda));
+        OnPropertyChanged(nameof(IsModoVenda));
         OnPropertyChanged(nameof(IsVenda));
         OnPropertyChanged(nameof(TituloTela));
         OnPropertyChanged(nameof(TipoDocumentoDescricao));
+        OnPropertyChanged(nameof(BrushPreVendaBackground));
+        OnPropertyChanged(nameof(BrushPreVendaForeground));
+        OnPropertyChanged(nameof(BrushOrcamentoChipBackground));
+        OnPropertyChanged(nameof(BrushOrcamentoChipForeground));
+        OnPropertyChanged(nameof(BrushModoVendaBackground));
+        OnPropertyChanged(nameof(BrushModoVendaForeground));
         OnPropertyChanged(nameof(BrushTipoBadgeBackground));
         OnPropertyChanged(nameof(BrushOrcamentoBackground));
         OnPropertyChanged(nameof(BrushOrcamentoBorder));
@@ -2724,7 +2817,16 @@ public class PedidoViewModel : ViewModelBase
         DescontoItemInput = 0m;
         DescontoItemTexto = "0";
         ExibirMensagem($"Produto '{produto.Descricao}' selecionado ({produto.PrVenda:C2})", true, 3000);
-        OnProdutoDefinido?.Invoke();
+    }
+
+    private static bool CodigoCorrespondeAoProduto(string? codigoInformado, Produto produto)
+    {
+        if (string.IsNullOrWhiteSpace(codigoInformado)) return false;
+        string codigo = codigoInformado.Trim();
+        return string.Equals(codigo, produto.CodInterno?.Trim(), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(codigo, produto.Codigo?.Trim(), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(codigo, produto.CodBarra?.Trim(), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(codigo, produto.Controle.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 
     public async Task BuscarProdutoRapidoAsync()
@@ -2732,6 +2834,12 @@ public class PedidoViewModel : ViewModelBase
         if (string.IsNullOrWhiteSpace(CodigoProdutoInput))
         {
             AbrirConsultaProduto();
+            return;
+        }
+
+        if (ProdutoSelecionado != null && CodigoCorrespondeAoProduto(CodigoProdutoInput, ProdutoSelecionado))
+        {
+            OnProdutoDefinido?.Invoke();
             return;
         }
 
@@ -2783,9 +2891,27 @@ public class PedidoViewModel : ViewModelBase
             OnPropertyChanged(nameof(QuantidadeInput));
         }
 
+        decimal vlUnitarioEfetivo = ProdutoSelecionado?.PrVenda ?? 0m;
+        if (PermitirAlterarPrecoVenda && ProdutoSelecionado != null)
+        {
+            string textoLimpo = (VlUnitarioInputTexto ?? string.Empty).Trim().Replace("R$", "").Replace(" ", "");
+            if (textoLimpo.Contains(",") && textoLimpo.Contains("."))
+                textoLimpo = textoLimpo.Replace(".", "");
+            textoLimpo = textoLimpo.Replace(',', '.');
+
+            if (!decimal.TryParse(textoLimpo, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var vlInformado) || vlInformado <= 0)
+            {
+                ExibirMensagem("O preço unitário deve ser maior que zero.", false);
+                OnItemAdicaoFalhou?.Invoke();
+                return;
+            }
+            vlUnitarioEfetivo = Math.Round(vlInformado, 2);
+            VlUnitarioInput = vlUnitarioEfetivo;
+        }
+
         if (decimal.TryParse(DescontoItemInputTexto?.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var descInformado))
         {
-            decimal subtotalCalc = Math.Round(QuantidadeInput * (ProdutoSelecionado?.PrVenda ?? 0m), 2);
+            decimal subtotalCalc = Math.Round(QuantidadeInput * vlUnitarioEfetivo, 2);
             if (TipoDescontoItem == "P")
             {
                 _descontoItemPercentualInput = descInformado;
@@ -2825,7 +2951,7 @@ public class PedidoViewModel : ViewModelBase
             return;
         }
 
-        decimal subtotalItem = Math.Round(QuantidadeInput * ProdutoSelecionado.PrVenda, 2);
+        decimal subtotalItem = Math.Round(QuantidadeInput * vlUnitarioEfetivo, 2);
         if (DescontoItemInput > subtotalItem)
         {
             ExibirMensagem($"O desconto ({DescontoItemInput:C2}) não pode ser maior que o subtotal do item ({subtotalItem:C2}).", false, 5000);
@@ -2855,8 +2981,8 @@ public class PedidoViewModel : ViewModelBase
             }
         }
 
-        // Validação da política de estoque insuficiente do ERP Legado (CFG_ORCAMENTO / CFG_PREVENDA)
-        bool permiteEstoqueInsuficiente = _configuracaoVendaService.PermiteEstoqueInsuficiente(Pedido.IsOrcamento);
+        // Validação da política de estoque insuficiente do ERP Legado (CFG_ORCAMENTO / CFG_PREVENDA / CFG_VENDA)
+        bool permiteEstoqueInsuficiente = _configuracaoVendaService.PermiteEstoqueInsuficiente(Pedido.Status);
         decimal qtdJaNoPedido = Pedido.Itens.Where(i => i.LkProduto == ProdutoSelecionado.Controle).Sum(i => i.Quantidade);
         decimal qtdTotalDesejada = qtdJaNoPedido + QuantidadeInput;
         bool precisaLiberacaoEstoque = false;
@@ -2907,7 +3033,7 @@ public class PedidoViewModel : ViewModelBase
                     {
                         _produtosEstoqueLiberados.Add(prod.Controle);
                     }
-                    InserirItemInterno(qtd, desc, obs, estoqueLiberado: precisaLiberacaoEstoque);
+                    InserirItemInterno(qtd, desc, obs, estoqueLiberado: precisaLiberacaoEstoque, vlUnitarioOverride: vlUnitarioEfetivo);
                     await Task.CompletedTask;
                 },
                 tipo: (precisaLiberacaoDesconto && precisaLiberacaoEstoque) ? "AMBOS" : (precisaLiberacaoEstoque ? "ESTOQUE" : "DESCONTO"),
@@ -2920,7 +3046,7 @@ public class PedidoViewModel : ViewModelBase
             return;
         }
 
-        InserirItemInterno(QuantidadeInput, DescontoItemInput);
+        InserirItemInterno(QuantidadeInput, DescontoItemInput, vlUnitarioOverride: vlUnitarioEfetivo);
     }
 
     /// <summary>
@@ -2935,16 +3061,17 @@ public class PedidoViewModel : ViewModelBase
         }
     }
 
-    private void InserirItemInterno(decimal qtd, decimal desconto, string? observacaoLiberacao = null, bool estoqueLiberado = false)
+    private void InserirItemInterno(decimal qtd, decimal desconto, string? observacaoLiberacao = null, bool estoqueLiberado = false, decimal? vlUnitarioOverride = null)
     {
         if (ProdutoSelecionado == null) return;
 
+        decimal vlUnitarioFinal = vlUnitarioOverride ?? ProdutoSelecionado.PrVenda;
         LimparPagamentosAoAlterarPedido();
 
         bool isLiberado = estoqueLiberado || _produtosEstoqueLiberados.Contains(ProdutoSelecionado.Controle) || (UsuarioLogado?.Nivel >= 2);
 
-        // Se o produto já foi inserido anteriormente no pedido, acumula quantidade em vez de duplicar linha
-        var itemExistente = Pedido.Itens.FirstOrDefault(i => i.LkProduto == ProdutoSelecionado.Controle);
+        // Se o produto já foi inserido anteriormente no pedido com o mesmo preço unitário, acumula quantidade em vez de duplicar linha
+        var itemExistente = Pedido.Itens.FirstOrDefault(i => i.LkProduto == ProdutoSelecionado.Controle && Math.Abs(i.VlUnitario - vlUnitarioFinal) < 0.001m);
         if (itemExistente != null)
         {
             itemExistente.Quantidade += qtd;
@@ -2960,6 +3087,7 @@ public class PedidoViewModel : ViewModelBase
             OnPropertyChanged(nameof(Pedido));
             OnPropertyChanged(nameof(Itens));
             OnPropertyChanged(nameof(HasItens));
+            OnPropertyChanged(nameof(TipoDocumentoDescricao));
             RecalcularMargemDescontoGeral();
             LimparEntradaItem();
 
@@ -2982,7 +3110,7 @@ public class PedidoViewModel : ViewModelBase
             CodOrigem = ProdutoSelecionado.CodOrigem,
             Produto = ProdutoSelecionado.Descricao,
             Quantidade = qtd,
-            VlUnitario = ProdutoSelecionado.PrVenda,
+            VlUnitario = vlUnitarioFinal,
             PrecoVenda = ProdutoSelecionado.PrVenda,
             PrCusto = ProdutoSelecionado.PrCusto,
             Desconto = desconto,
@@ -3017,6 +3145,7 @@ public class PedidoViewModel : ViewModelBase
         OnPropertyChanged(nameof(Pedido));
         OnPropertyChanged(nameof(Itens));
         OnPropertyChanged(nameof(HasItens));
+        OnPropertyChanged(nameof(TipoDocumentoDescricao));
         RecalcularMargemDescontoGeral();
         LimparEntradaItem();
         
@@ -3043,6 +3172,7 @@ public class PedidoViewModel : ViewModelBase
             Pedido.RecalcularTotais();
             OnPropertyChanged(nameof(Pedido));
             OnPropertyChanged(nameof(HasItens));
+            OnPropertyChanged(nameof(TipoDocumentoDescricao));
             RecalcularMargemDescontoGeral();
             ExibirMensagem("Item removido do pedido.", true, 2500);
         }
@@ -3186,6 +3316,7 @@ public class PedidoViewModel : ViewModelBase
         _tipoDescontoItem = "P";
         _descontoItemInputTexto = "0";
         _vlUnitarioInput = 0m;
+        _vlUnitarioInputTexto = "0,00";
         OnPropertyChanged(nameof(PrecoUnitarioTexto));
         OnPropertyChanged(nameof(QuantidadeInput));
         OnPropertyChanged(nameof(QuantidadeTexto));
@@ -3196,6 +3327,7 @@ public class PedidoViewModel : ViewModelBase
         OnPropertyChanged(nameof(TipoDescontoItemSimbolo));
         OnPropertyChanged(nameof(DescontoItemInputTexto));
         OnPropertyChanged(nameof(VlUnitarioInput));
+        OnPropertyChanged(nameof(VlUnitarioInputTexto));
         NotificarStatusEstoque();
     }
 
@@ -3465,6 +3597,7 @@ public class PedidoViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(IsEdicaoBloqueada));
         OnPropertyChanged(nameof(IsEdicaoPermitida));
+        OnPropertyChanged(nameof(PodeAdicionarItem));
         OnPropertyChanged(nameof(TemDadosNaoSalvos));
         OnPropertyChanged(nameof(BannerBloqueioTitulo));
         OnPropertyChanged(nameof(BannerBloqueioMensagem));
@@ -3488,7 +3621,7 @@ public class PedidoViewModel : ViewModelBase
     private async Task IniciarCheckoutModalAsync()
     {
         Pedido.RecalcularTotais();
-        Pedido.Status = Pedido.IsOrcamento ? "O" : "P";
+        Pedido.Status = Pedido.IsOrcamento ? "O" : (string.Equals(Pedido.Status, "V", StringComparison.OrdinalIgnoreCase) ? "V" : "P");
         Pedido.Venda = 0;
 
         IsCheckoutOpen = true;
@@ -3572,7 +3705,7 @@ public class PedidoViewModel : ViewModelBase
         }
 
         // Validação da política de Estoque Insuficiente do ERP Legado
-        bool permiteEstoqueInsuficiente = await _configuracaoVendaService.PermiteEstoqueInsuficienteAsync(Pedido.IsOrcamento);
+        bool permiteEstoqueInsuficiente = await _configuracaoVendaService.PermiteEstoqueInsuficienteAsync(Pedido.Status);
         if (!permiteEstoqueInsuficiente && UsuarioLogado?.Nivel < 2)
         {
             var itensNaoLiberados = Pedido.Itens

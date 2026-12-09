@@ -155,22 +155,35 @@ public class ConfiguracaoVendaService
     /// <summary>
     /// Retorna se o tipo de operação atual permite movimentar itens com estoque insuficiente (Assíncrono).
     /// </summary>
-    public async Task<bool> PermiteEstoqueInsuficienteAsync(bool isOrcamento)
+    public async Task<bool> PermiteEstoqueInsuficienteAsync(string? status)
     {
         var cfg = await ObterConfiguracaoAsync().ConfigureAwait(false);
-        return isOrcamento
-            ? cfg.HabilitaOrcamentoComEstoqueInsuficiente
-            : cfg.HabilitaPreVendaComEstoqueInsuficiente;
+        return AvaliarPermiteEstoque(cfg, status);
     }
 
+    public Task<bool> PermiteEstoqueInsuficienteAsync(bool isOrcamento)
+        => PermiteEstoqueInsuficienteAsync(isOrcamento ? "O" : "P");
+
     /// <summary>
-    /// Retorna imediatamente se permite estoque insuficiente conforme parâmetro do ERP Legado (CFG_ORCAMENTO / CFG_PREVENDA).
+    /// Retorna imediatamente se permite estoque insuficiente conforme parâmetro do ERP Legado (CFG_ORCAMENTO / CFG_PREVENDA / CFG_VENDA).
     /// </summary>
-    public bool PermiteEstoqueInsuficiente(bool isOrcamento)
+    public bool PermiteEstoqueInsuficiente(string? status)
     {
         var cfg = _cachedConfig ?? ObterConfiguracao();
-        return isOrcamento
-            ? cfg.HabilitaOrcamentoComEstoqueInsuficiente
-            : cfg.HabilitaPreVendaComEstoqueInsuficiente;
+        return AvaliarPermiteEstoque(cfg, status);
+    }
+
+    public bool PermiteEstoqueInsuficiente(bool isOrcamento)
+        => PermiteEstoqueInsuficiente(isOrcamento ? "O" : "P");
+
+    private static bool AvaliarPermiteEstoque(ConfiguracaoVenda cfg, string? status)
+    {
+        string s = (status ?? "P").Trim().ToUpperInvariant();
+        return s switch
+        {
+            "O" => cfg.HabilitaOrcamentoComEstoqueInsuficiente,
+            "V" => cfg.HabilitaVendaComEstoqueInsuficiente,
+            _ => cfg.HabilitaPreVendaComEstoqueInsuficiente
+        };
     }
 }

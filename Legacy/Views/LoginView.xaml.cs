@@ -1,7 +1,9 @@
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using ServSic.Core.Models;
+using ServSic.Core.Services;
 using ServsicPV.Legacy.ViewModels;
 
 namespace ServsicPV.Legacy.Views;
@@ -17,13 +19,41 @@ public partial class LoginView : Window
         DataContext = ViewModel;
 
         ViewModel.OnLoginSuccess = OnLoginSuccess;
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
             if (ViewModel.SelectedUser != null)
                 TxtSenha.Focus();
             else
                 CmbUsuarios.Focus();
+
+            await VerificarAtualizacaoAsync();
         };
+    }
+
+    private async Task VerificarAtualizacaoAsync()
+    {
+        var info = await UpdateService.CheckForUpdatesAsync();
+        if (info == null) return;
+
+        var resp = MessageBox.Show(
+            $"Nova versão disponível do SERVSIC PV Legacy: {info.NewVersion} (atual: {info.CurrentVersion}).\n\nNovidades:\n{info.Changelog}\n\nDeseja atualizar agora?",
+            "Atualização Disponível",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Information);
+
+        if (resp == MessageBoxResult.Yes)
+        {
+            try
+            {
+                IsEnabled = false;
+                await UpdateService.ExecuteUpdateAsync(info.DownloadUrl);
+            }
+            catch (System.Exception ex)
+            {
+                IsEnabled = true;
+                MessageBox.Show($"Erro ao atualizar: {ex.Message}", "Erro de Atualização", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
     }
 
     private void OnLoginSuccess(Usuario usuario)

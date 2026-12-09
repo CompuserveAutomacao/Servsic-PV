@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using ServSic.Core.Models;
+using ServSic.Core.Security;
 using ServSic.Core.Services;
 using ServsicPV.Legacy.ViewModels;
 
@@ -20,6 +21,7 @@ public partial class MainWindow : Window
     private readonly ClienteConsultaViewModel _clienteConsultaViewModel;
     private readonly ProdutoConsultaView _produtoConsultaView;
     private readonly ProdutoConsultaViewModel _produtoConsultaViewModel;
+    private readonly ParametrosVendaService _parametrosVendaService = new();
 
     public MainWindow(Usuario usuario)
     {
@@ -75,7 +77,7 @@ public partial class MainWindow : Window
         {
             _pedidoViewModel.SelecionarProdutoDaConsulta(produto);
             MostrarCadastro();
-            _cadastroView.FocarQuantidade();
+            _cadastroView.FocarCodigoProduto();
         };
         _produtoConsultaViewModel.OnVoltarAoPedido = () =>
         {
@@ -85,6 +87,15 @@ public partial class MainWindow : Window
         _produtoConsultaView = new ProdutoConsultaView { DataContext = _produtoConsultaViewModel };
 
         _pedidoViewModel.OnSolicitarConsultaProduto = filtro => MostrarConsultaProduto(filtro, !string.IsNullOrWhiteSpace(filtro));
+        _pedidoViewModel.OnProdutoDefinido = () => _cadastroView.FocarQuantidade();
+        _pedidoViewModel.OnItemAdicionado = () => _cadastroView.FocarCodigoProduto();
+        _pedidoViewModel.OnItemAdicaoFalhou = () =>
+        {
+            if (_pedidoViewModel.ProdutoSelecionado == null)
+                _cadastroView.FocarCodigoProduto();
+            else
+                _cadastroView.FocarQuantidade();
+        };
 
         MostrarCadastro();
 
@@ -122,14 +133,79 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnNavBalcao_Click(object sender, RoutedEventArgs e) => MostrarCadastro();
-    private void BtnNavConsulta_Click(object sender, RoutedEventArgs e) => MostrarConsulta();
-
     private void BtnConfigImpressora_Click(object sender, RoutedEventArgs e)
     {
         MostrarCadastro();
         _pedidoViewModel.ConfiguracaoImpressoraViewModel.AtualizarListaCommand.Execute(null);
         _pedidoViewModel.ConfiguracaoImpressoraViewModel.IsOpen = true;
+    }
+
+    private void BtnConfigParametros_Click(object sender, RoutedEventArgs e)
+    {
+        TxtSenhaDiaConfig.Password = string.Empty;
+        TxtErroSenhaDiaConfig.Text = string.Empty;
+        TxtErroSenhaDiaConfig.Visibility = Visibility.Collapsed;
+        ModalSenhaDiaConfig.Visibility = Visibility.Visible;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
+        {
+            TxtSenhaDiaConfig.Focus();
+            Keyboard.Focus(TxtSenhaDiaConfig);
+        }));
+    }
+
+    private void BtnCancelarSenhaDiaConfig_Click(object sender, RoutedEventArgs e)
+    {
+        ModalSenhaDiaConfig.Visibility = Visibility.Collapsed;
+        _cadastroView.FocarCodigoProduto();
+    }
+
+    private void TxtSenhaDiaConfig_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            ValidarSenhaDiaEConfigurar();
+            e.Handled = true;
+        }
+    }
+
+    private void BtnConfirmarSenhaDiaConfig_Click(object sender, RoutedEventArgs e) => ValidarSenhaDiaEConfigurar();
+
+    private void ValidarSenhaDiaEConfigurar()
+    {
+        string senhaDigitada = TxtSenhaDiaConfig.Password?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(senhaDigitada) || senhaDigitada != ServPasswordHasher.GeraSenhaDia())
+        {
+            TxtErroSenhaDiaConfig.Text = "Senha do dia inválida.";
+            TxtErroSenhaDiaConfig.Visibility = Visibility.Visible;
+            TxtSenhaDiaConfig.SelectAll();
+            TxtSenhaDiaConfig.Focus();
+            return;
+        }
+
+        ModalSenhaDiaConfig.Visibility = Visibility.Collapsed;
+        var config = _parametrosVendaService.ObterConfiguracao();
+        ChkPermitirAlterarPreco.IsChecked = config.PermitirAlterarPrecoVenda;
+        ChkPermitirFinalizarVenda.IsChecked = config.PermitirFinalizarVenda;
+        ModalConfiguracoesSistema.Visibility = Visibility.Visible;
+    }
+
+    private void BtnCancelarConfigSistema_Click(object sender, RoutedEventArgs e)
+    {
+        ModalConfiguracoesSistema.Visibility = Visibility.Collapsed;
+        _cadastroView.FocarCodigoProduto();
+    }
+
+    private void BtnSalvarConfigSistema_Click(object sender, RoutedEventArgs e)
+    {
+        var config = new ParametrosVendaConfig
+        {
+            PermitirAlterarPrecoVenda = ChkPermitirAlterarPreco.IsChecked == true,
+            PermitirFinalizarVenda = ChkPermitirFinalizarVenda.IsChecked == true
+        };
+        _pedidoViewModel.AtualizarParametrosVenda(config);
+        ModalConfiguracoesSistema.Visibility = Visibility.Collapsed;
+        _pedidoViewModel.ExibirMensagem("Configurações salvas com sucesso.", true, 3000);
+        _cadastroView.FocarCodigoProduto();
     }
 
     private void BtnSair_Click(object sender, RoutedEventArgs e)
@@ -142,12 +218,31 @@ public partial class MainWindow : Window
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.F2)
+        if (e.Key == Key.F7)
         {
             if (_pedidoViewModel.NovoCommand.CanExecute(null))
                 _pedidoViewModel.NovoCommand.Execute(null);
             MostrarCadastro();
             _cadastroView.FocarCodigoProduto();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            if (!FecharModaisAbertos())
+            {
+                MostrarConsulta();
+            }
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F9)
+        {
+            if (_pedidoViewModel.IsEdicaoBloqueada) return;
+            if (_pedidoViewModel.AlternarTipoCommand.CanExecute(null))
+                _pedidoViewModel.AlternarTipoCommand.Execute(null);
             e.Handled = true;
             return;
         }
@@ -170,6 +265,7 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.F6)
         {
+            if (_pedidoViewModel.IsEdicaoBloqueada) return;
             if (!ReferenceEquals(ContentArea.Content, _cadastroView))
                 MostrarCadastro();
 
@@ -199,6 +295,16 @@ public partial class MainWindow : Window
 
     private bool FecharModaisAbertos()
     {
+        if (ModalSenhaDiaConfig.Visibility == Visibility.Visible)
+        {
+            ModalSenhaDiaConfig.Visibility = Visibility.Collapsed;
+            return true;
+        }
+        if (ModalConfiguracoesSistema.Visibility == Visibility.Visible)
+        {
+            ModalConfiguracoesSistema.Visibility = Visibility.Collapsed;
+            return true;
+        }
         if (_pedidoViewModel.ConfiguracaoImpressoraViewModel.IsOpen)
         {
             _pedidoViewModel.ConfiguracaoImpressoraViewModel.IsOpen = false;

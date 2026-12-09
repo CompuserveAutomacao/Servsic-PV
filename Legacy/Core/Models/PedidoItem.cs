@@ -25,6 +25,9 @@ public class PedidoItem : INotifyPropertyChanged
     public int LkProduto { get; set; }
     public string? CodInterno { get; set; }
     public string? CodBarra { get; set; }
+    public string CodBarraExibicao => !string.IsNullOrWhiteSpace(CodInterno) && CodInterno.Trim() != LkProduto.ToString()
+        ? CodInterno.Trim()
+        : (!string.IsNullOrWhiteSpace(CodBarra) ? CodBarra.Trim() : (CodInterno?.Trim() ?? string.Empty));
     public string Produto { get; set; } = string.Empty;
     public decimal PerDescMax { get; set; } = 0m;
     public bool EstoqueLiberado { get; set; } = false;

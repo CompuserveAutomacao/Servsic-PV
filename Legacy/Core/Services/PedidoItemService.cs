@@ -58,15 +58,49 @@ public class PedidoItemService
         // 1. Remove itens anteriores para atualização atômica
         await ExcluirItensPorPedidoAsync(lkEst3A, pedidoNum, conn, trans);
 
-        const string sqlNewCodB = @"
-            DECLARE @NewCod INT;
-            BEGIN TRY
-                EXEC NewCod_TabEst3b @NewCod OUTPUT;
-            END TRY
-            BEGIN CATCH
-                SELECT @NewCod = ISNULL(MAX(Controle), 0) + 1 FROM TabEst3B;
-            END CATCH
-            SELECT @NewCod;";
+        var listaItens = itens.ToList();
+        if (listaItens.Count == 0) return;
+
+        // 2. Pré-carrega dados fiscais e de custo faltantes da TabEst1 em uma única consulta
+        var idsFaltantes = listaItens
+            .Where(i => i.PrCusto <= 0 || i.Cfop == null || string.IsNullOrWhiteSpace(i.Cst) || string.IsNullOrWhiteSpace(i.CodOrigem))
+            .Select(i => i.LkProduto)
+            .Distinct()
+            .ToList();
+
+        var prodInfoMap = new Dictionary<int, dynamic>();
+        if (idsFaltantes.Count > 0)
+        {
+            var prods = await conn.QueryAsync<dynamic>(
+                "SELECT Controle, PrecoCusto, CodORIGEM, CFOP, CST, Quantidade, Peso FROM TabEst1 WHERE Controle IN @ids",
+                new { ids = idsFaltantes }, transaction: trans);
+            foreach (var p in prods)
+                prodInfoMap[Convert.ToInt32(p.Controle)] = p;
+        }
+
+        // 3. Gera todos os códigos Controle em uma única chamada SQL garantindo unicidade
+        const string sqlGerarCodigosB = @"
+            DECLARE @Codigos TABLE (Seq INT IDENTITY(1,1), Cod INT);
+            DECLARE @i INT = 0, @NewCod INT, @UltimoCod INT = 0;
+            SELECT @UltimoCod = ISNULL(MAX(Controle), 0) FROM TabEst3B;
+            WHILE @i < @Qtd
+            BEGIN
+                SET @NewCod = NULL;
+                BEGIN TRY
+                    EXEC NewCod_TabEst3b @NewCod OUTPUT;
+                END TRY
+                BEGIN CATCH
+                    SET @NewCod = NULL;
+                END CATCH
+                IF @NewCod IS NULL OR @NewCod <= @UltimoCod
+                    SET @NewCod = @UltimoCod + 1;
+                SET @UltimoCod = @NewCod;
+                INSERT INTO @Codigos (Cod) VALUES (@NewCod);
+                SET @i = @i + 1;
+            END
+            SELECT Cod FROM @Codigos ORDER BY Seq;";
+
+        var codigos = (await conn.QueryAsync<int>(sqlGerarCodigosB, new { Qtd = listaItens.Count }, transaction: trans)).ToList();
 
         const string sqlInsertB = @"
             INSERT INTO TabEst3B (
@@ -87,58 +121,44 @@ public class PedidoItemService
                 @DescRateio, @AcrescRateio, @TotalLiquido, @QtdDevolvida, @LkPreco, @LkGuiche, @LkBaixa, @LkVarejo_Atacado, @Entrega
             );";
 
-        foreach (var item in itens)
+        var batchParams = new List<DynamicParameters>(listaItens.Count);
+        DateTime hoje = DateTime.Today;
+        string horaAtual = DateTime.Now.ToString("HH:mm");
+        int empresaEfetiva = idEmpresa > 0 ? idEmpresa : 2;
+
+        for (int idx = 0; idx < listaItens.Count; idx++)
         {
-            item.Controle = await conn.ExecuteScalarAsync<int>(sqlNewCodB, transaction: trans);
+            var item = listaItens[idx];
+            item.Controle = codigos[idx];
             item.LkEst3A = lkEst3A;
             item.Pedido = pedidoNum;
-            // Garante impreterivelmente o vendedor do usuário logado / do cabeçalho
             item.LkVendedor = lkVendedor ?? item.LkVendedor;
             item.Vendedor = !string.IsNullOrWhiteSpace(vendedor) ? vendedor : item.Vendedor;
 
-            // Busca dados fiscais e de custo atualizados caso estejam zerados
-            if (item.PrCusto <= 0 || item.Cfop == null || string.IsNullOrWhiteSpace(item.Cst) || string.IsNullOrWhiteSpace(item.CodOrigem))
+            if (prodInfoMap.TryGetValue(item.LkProduto, out var prodInfo))
             {
-                var prodInfo = await conn.QueryFirstOrDefaultAsync<dynamic>(
-                    "SELECT PrecoCusto, CodORIGEM, CFOP, CST, Quantidade, Peso FROM TabEst1 WHERE Controle = @LkProduto",
-                    new { item.LkProduto }, transaction: trans);
-                if (prodInfo != null)
-                {
-                    if (item.PrCusto <= 0 && prodInfo.PrecoCusto != null) item.PrCusto = Convert.ToDecimal(prodInfo.PrecoCusto);
-                    if (string.IsNullOrWhiteSpace(item.CodOrigem) && prodInfo.CodORIGEM != null) item.CodOrigem = Convert.ToString(prodInfo.CodORIGEM);
-                    if ((item.Cfop == null || item.Cfop <= 0) && prodInfo.CFOP != null) item.Cfop = Convert.ToInt32(prodInfo.CFOP);
-                    if (string.IsNullOrWhiteSpace(item.Cst) && prodInfo.CST != null) item.Cst = Convert.ToString(prodInfo.CST);
-                    if (item.QtdSaldo <= 0 && prodInfo.Quantidade != null) item.QtdSaldo = Convert.ToDecimal(prodInfo.Quantidade);
-                    if (item.Peso <= 0 && prodInfo.Peso != null) item.Peso = Convert.ToDouble(prodInfo.Peso);
-                }
+                if (item.PrCusto <= 0 && prodInfo.PrecoCusto != null) item.PrCusto = Convert.ToDecimal(prodInfo.PrecoCusto);
+                if (string.IsNullOrWhiteSpace(item.CodOrigem) && prodInfo.CodORIGEM != null) item.CodOrigem = Convert.ToString(prodInfo.CodORIGEM);
+                if ((item.Cfop == null || item.Cfop <= 0) && prodInfo.CFOP != null) item.Cfop = Convert.ToInt32(prodInfo.CFOP);
+                if (string.IsNullOrWhiteSpace(item.Cst) && prodInfo.CST != null) item.Cst = Convert.ToString(prodInfo.CST);
+                if (item.QtdSaldo <= 0 && prodInfo.Quantidade != null) item.QtdSaldo = Convert.ToDecimal(prodInfo.Quantidade);
+                if (item.Peso <= 0 && prodInfo.Peso != null) item.Peso = Convert.ToDouble(prodInfo.Peso);
             }
 
             if (item.Cfop == null || item.Cfop <= 0) item.Cfop = 5405;
 
-            // Tratamento do CST e CstECF:
-            // TabEst1.CST armazena valores varchar do legado ('FF', '01', 'NN', etc).
-            // Já TabEst3B.CST é obrigatoriamente do tipo INT no banco, enquanto TabEst3B.CstECF é varchar(5).
             string cstRaw = (item.Cst ?? string.Empty).Trim().ToUpperInvariant();
             string cstEcf = !string.IsNullOrWhiteSpace(item.CstEcf) ? item.CstEcf.Trim().ToUpperInvariant() : string.Empty;
 
             if (string.IsNullOrWhiteSpace(cstEcf))
-            {
                 cstEcf = (cstRaw == "60" || cstRaw == "FF" || item.Cfop == 5405) ? "FF" : "01";
-            }
             item.CstEcf = cstEcf;
 
-            int cstInt;
-            if (int.TryParse(cstRaw, out int parsedCst))
-            {
-                cstInt = parsedCst;
-            }
-            else
-            {
-                cstInt = (cstEcf == "FF" || item.Cfop == 5405) ? 60 : 102;
-            }
+            int cstInt = int.TryParse(cstRaw, out int parsedCst)
+                ? parsedCst
+                : ((cstEcf == "FF" || item.Cfop == 5405) ? 60 : 102);
             item.Cst = cstInt.ToString();
 
-            // Sanitização de colunas da TabEst3B
             if (item.Produto?.Length > 80) item.Produto = item.Produto.Substring(0, 80);
             if (item.CodInterno?.Length > 20) item.CodInterno = item.CodInterno.Substring(0, 20);
             if (item.CodOrigem?.Length > 20) item.CodOrigem = item.CodOrigem.Substring(0, 20);
@@ -151,14 +171,14 @@ public class PedidoItemService
             var parameters = new DynamicParameters(item);
             parameters.Add("PrecoVenda", item.VlUnitario);
             parameters.Add("Lucro", lucro);
-            parameters.Add("IdEmpresa", idEmpresa > 0 ? idEmpresa : 2);
+            parameters.Add("IdEmpresa", empresaEfetiva);
             parameters.Add("CodOrigem", item.CodOrigem ?? string.Empty);
             parameters.Add("Cfop", item.Cfop);
             parameters.Add("Cst", cstInt);
             parameters.Add("CstEcf", item.CstEcf);
             parameters.Add("QtdSaldo", item.QtdSaldo);
-            parameters.Add("DataInc", DateTime.Today);
-            parameters.Add("HoraIni", DateTime.Now.ToString("HH:mm"));
+            parameters.Add("DataInc", hoje);
+            parameters.Add("HoraIni", horaAtual);
             parameters.Add("Venda_Servico", "I");
             parameters.Add("QtdReal", item.Quantidade);
             parameters.Add("FracUN", !string.IsNullOrWhiteSpace(item.Unidade) ? item.Unidade : "UN");
@@ -180,8 +200,10 @@ public class PedidoItemService
             parameters.Add("LkVarejo_Atacado", 0);
             parameters.Add("Entrega", item.Entrega.HasValue ? item.Entrega.Value : (item.IsEntrega ? 1 : 0));
 
-            await conn.ExecuteAsync(sqlInsertB, parameters, transaction: trans);
+            batchParams.Add(parameters);
         }
+
+        await conn.ExecuteAsync(sqlInsertB, batchParams, transaction: trans);
     }
 
     public async Task ExcluirItensPorPedidoAsync(int lkEst3A, int? pedidoNum, IDbConnection conn, IDbTransaction trans)

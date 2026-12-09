@@ -31,7 +31,7 @@ public static class UpdateService
     {
         try
         {
-            string url = $"https://api.github.com/repos/{Repository}/releases/latest";
+            string url = $"https://api.github.com/repos/{Repository}/releases?per_page=20";
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.Add("User-Agent", "ServsicPV");
@@ -40,7 +40,13 @@ public static class UpdateService
             if (!response.IsSuccessStatusCode)
                 return null;
 
-            var release = await response.Content.ReadFromJsonAsync<GitHubRelease>();
+            var releases = await response.Content.ReadFromJsonAsync<List<GitHubRelease>>();
+            var release = releases?.FirstOrDefault(r =>
+                !string.IsNullOrWhiteSpace(r.TagName) &&
+                !r.TagName.StartsWith("legacy-", StringComparison.OrdinalIgnoreCase) &&
+                r.Assets.Any(a => a.Name.Equals("servsicpv_update.zip", StringComparison.OrdinalIgnoreCase)
+                               || a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)));
+
             if (release == null || string.IsNullOrWhiteSpace(release.TagName))
                 return null;
 

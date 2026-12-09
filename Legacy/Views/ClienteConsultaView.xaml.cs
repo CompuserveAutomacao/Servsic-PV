@@ -14,6 +14,66 @@ public partial class ClienteConsultaView : UserControl
         InitializeComponent();
     }
 
+    private void GarantirFocoQuandoCarregado(Action acao)
+    {
+        if (IsLoaded && IsVisible)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, acao);
+        }
+        else
+        {
+            void OnLoaded(object? s, RoutedEventArgs e)
+            {
+                Loaded -= OnLoaded;
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, acao);
+            }
+            Loaded += OnLoaded;
+        }
+    }
+
+    private void FocarPesquisa()
+    {
+        TxtFiltro.Focus();
+        Keyboard.Focus(TxtFiltro);
+        TxtFiltro.SelectAll();
+    }
+
+    private void FocarLinhaSelecionada()
+    {
+        if (DgdClientes.Items.Count == 0) return;
+        if (DgdClientes.SelectedIndex < 0) DgdClientes.SelectedIndex = 0;
+
+        var item = DgdClientes.SelectedItem;
+        DgdClientes.Focus();
+        DgdClientes.ScrollIntoView(item);
+        DgdClientes.UpdateLayout();
+
+        if (DgdClientes.Columns.Count > 0)
+            DgdClientes.CurrentCell = new DataGridCellInfo(item, DgdClientes.Columns[0]);
+
+        if (DgdClientes.ItemContainerGenerator.ContainerFromIndex(DgdClientes.SelectedIndex) is DataGridRow row)
+        {
+            var cell = DgdClientes.Columns.Count > 0
+                ? DgdClientes.Columns[0].GetCellContent(row)?.Parent as DataGridCell
+                : null;
+
+            if (cell != null)
+            {
+                cell.Focus();
+                Keyboard.Focus(cell);
+            }
+            else
+            {
+                row.Focus();
+                Keyboard.Focus(row);
+            }
+        }
+        else
+        {
+            Keyboard.Focus(DgdClientes);
+        }
+    }
+
     public async void PrepararAbertura(string? filtroInicial = null)
     {
         if (DataContext is not ClienteConsultaViewModel vm) return;
@@ -21,18 +81,18 @@ public partial class ClienteConsultaView : UserControl
         vm.Abrir(filtroInicial);
         await vm.PesquisarAsync();
 
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        GarantirFocoQuandoCarregado(() =>
         {
             if (DgdClientes.Items.Count > 0)
             {
                 DgdClientes.SelectedIndex = 0;
-                DgdClientes.Focus();
+                FocarLinhaSelecionada();
             }
             else
             {
-                TxtFiltro.Focus();
+                FocarPesquisa();
             }
-        }));
+        });
     }
 
     private void TxtFiltro_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -40,7 +100,7 @@ public partial class ClienteConsultaView : UserControl
         if (e.Key == Key.Down && DgdClientes.Items.Count > 0)
         {
             if (DgdClientes.SelectedIndex < 0) DgdClientes.SelectedIndex = 0;
-            DgdClientes.Focus();
+            FocarLinhaSelecionada();
             e.Handled = true;
         }
         else if (e.Key == Key.Enter && DataContext is ClienteConsultaViewModel vm)
@@ -52,7 +112,28 @@ public partial class ClienteConsultaView : UserControl
 
     private void DgdClientes_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && DataContext is ClienteConsultaViewModel vm)
+        if (e.Key == Key.Down && DgdClientes.Items.Count > 0)
+        {
+            DgdClientes.SelectedIndex = DgdClientes.SelectedIndex < 0
+                ? 0
+                : Math.Min(DgdClientes.SelectedIndex + 1, DgdClientes.Items.Count - 1);
+            FocarLinhaSelecionada();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up && DgdClientes.Items.Count > 0)
+        {
+            if (DgdClientes.SelectedIndex <= 0)
+            {
+                FocarPesquisa();
+            }
+            else
+            {
+                DgdClientes.SelectedIndex--;
+                FocarLinhaSelecionada();
+            }
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && DataContext is ClienteConsultaViewModel vm)
         {
             if (vm.ConfirmarSelecaoCommand.CanExecute(null))
                 vm.ConfirmarSelecaoCommand.Execute(null);

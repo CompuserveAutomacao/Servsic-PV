@@ -43,7 +43,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="340" />
             </Grid.ColumnDefinitions>
 
             <Border Style="{StaticResource CardBorderStyle}" Grid.Column="0">
@@ -57,8 +57,22 @@
                               Style="{StaticResource ModernDataGridStyle}"
                               ItemsSource="{Binding Produtos}"
                               SelectedItem="{Binding ProdutoSelecionado, Mode=TwoWay}"
+                              KeyboardNavigation.DirectionalNavigation="Contained"
+                              KeyboardNavigation.TabNavigation="Once"
                               PreviewKeyDown="DgdProdutos_PreviewKeyDown"
                               MouseDoubleClick="DgdProdutos_MouseDoubleClick">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasEstoque}" Value="False">
+                                        <Setter Property="Foreground" Value="#DC2626" />
+                                    </DataTrigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Código" Binding="{Binding Controle}" Width="80" />
                             <DataGridTextColumn Header="Cód. Barras" Binding="{Binding Ean}" Width="130" />
@@ -80,28 +94,305 @@
 
             <!-- Ficha Técnica e Foto -->
             <Border Style="{StaticResource CardBorderStyle}" Grid.Column="2">
-                <StackPanel>
-                    <TextBlock Text="Detalhes do Produto" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" />
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                    <Border Height="190" Background="#F8FAFC" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,12">
-                        <Grid>
-                            <Image Source="{Binding FotoBitmap}" Stretch="Uniform" Margin="6" />
-                            <TextBlock Text="Sem imagem"
-                                       Foreground="#94A3B8"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Visibility="{Binding HasFoto, Converter={StaticResource InvBoolToVis}}" />
-                        </Grid>
-                    </Border>
-
-                    <StackPanel Visibility="{Binding HasProdutoSelecionado, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{Binding ProdutoSelecionado.Descricao}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6" />
-                        <TextBlock Text="{Binding ProdutoSelecionado.PrVenda, Converter={StaticResource CurrencyConv}}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,0,8" />
-                        <TextBlock Text="{Binding ProdutoSelecionado.Fabricante, StringFormat='Marca: {0}'}" FontSize="12" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
-                        <TextBlock Text="{Binding ProdutoSelecionado.Grupo, StringFormat='Grupo: {0}'}" FontSize="12" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
-                        <TextBlock Text="{Binding ProdutoSelecionado.Localizacao, StringFormat='Localização: {0}'}" FontSize="12" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <ic:SymbolIcon Symbol="DocumentData" FontSize="16" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Ficha Detalhada do Produto" FontSize="14" FontWeight="Bold" />
                     </StackPanel>
-                </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                        <StackPanel Visibility="{Binding HasProdutoSelecionado, Converter={StaticResource BoolToVis}}">
+                            <!-- Imagem -->
+                            <Border Height="150" Background="#F8FAFC" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,10">
+                                <Grid>
+                                    <Image Source="{Binding FotoBitmap}" Stretch="Uniform" Margin="6" />
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                Visibility="{Binding HasFoto, Converter={StaticResource InvBoolToVis}}">
+                                        <ic:SymbolIcon Symbol="Image" FontSize="28" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                        <TextBlock Text="Sem imagem cadastrada" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Descrição Completa -->
+                            <Border Background="#F1F5F9" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="DESCRIÇÃO DO PRODUTO" FontSize="9" FontWeight="Bold" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding ProdutoSelecionado.Descricao}" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 1. Estoque por Local -->
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <ic:SymbolIcon Symbol="Box" FontSize="13" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,6,0" />
+                                        <TextBlock Text="ESTOQUE POR LOCAL" FontSize="10" FontWeight="Bold" Foreground="#475569" />
+                                    </StackPanel>
+
+                                    <Border CornerRadius="6" BorderThickness="1" Padding="10,6" Margin="0,0,0,8">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#EFF6FF" />
+                                                <Setter Property="BorderBrush" Value="#BFDBFE" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ProdutoSelecionado.HasEstoque}" Value="False">
+                                                        <Setter Property="Background" Value="#FEF2F2" />
+                                                        <Setter Property="BorderBrush" Value="#FECACA" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                            <TextBlock Text="ESTOQUE TOTAL GERAL" FontSize="8.5" FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#0284C7" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ProdutoSelecionado.HasEstoque}" Value="False">
+                                                                <Setter Property="Foreground" Value="#DC2626" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding ProdutoSelecionado.EstoqueTotalFormatado}" FontSize="15" FontWeight="Bold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#0369A1" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ProdutoSelecionado.HasEstoque}" Value="False">
+                                                                <Setter Property="Foreground" Value="#991B1B" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Estoque Loja" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.EstoqueLojaFormatado}" FontSize="12" FontWeight="Bold" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Estoque Depósito" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.EstoqueDepositoFormatado}" FontSize="12" FontWeight="Bold" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Estoque Mínimo Cadastrado: " FontSize="10.5" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                        <TextBlock Text="{Binding ProdutoSelecionado.EstMinimoFormatado}" FontSize="10.5" FontWeight="Bold" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 2. Tabela de Preços -->
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <ic:SymbolIcon Symbol="TagMultiple" FontSize="13" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,6,0" />
+                                        <TextBlock Text="TABELA DE PREÇOS (VAREJO &amp; ATACADO)" FontSize="10" FontWeight="Bold" Foreground="#475569" />
+                                    </StackPanel>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#EFF6FF" BorderBrush="{StaticResource ServSicPrimaryBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="PREÇO VAREJO (À VISTA)" FontSize="8" FontWeight="Bold" Foreground="#0369A1" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.PrVendaFormatado}" FontSize="14" FontWeight="Bold" Foreground="#0369A1" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#FFFBEB" BorderBrush="#D97706" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="PREÇO ATACADO" FontSize="8" FontWeight="Bold" Foreground="#B45309" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.PrAtacadoFormatado}" FontSize="14" FontWeight="Bold" Foreground="#B45309" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Preço a Prazo" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.PrPrazoFormatado}" FontSize="12" FontWeight="Bold" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Preço Mínimo" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.PrMinimoFormatado}" FontSize="12" FontWeight="Bold" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <Border Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Regra de Atacado: " FontSize="10" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                            <TextBlock Text="{Binding ProdutoSelecionado.RegraAtacadoDescricao}" FontSize="10" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 3. Códigos de Identificação -->
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <ic:SymbolIcon Symbol="BarcodeScanner" FontSize="13" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,6,0" />
+                                        <TextBlock Text="CÓDIGOS DE IDENTIFICAÇÃO" FontSize="10" FontWeight="Bold" Foreground="#475569" />
+                                    </StackPanel>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Controle (ID)" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.ControleTexto}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource ServSicPrimaryBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Cód. / Barras (EAN)" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.EanFormatado}" FontSize="11.5" FontWeight="Bold" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Cód. Origem / Atacado" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.CodOrigemFormatado}" FontSize="11" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Cód. Barras Adicional" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.CodBarraAdicionalFormatado}" FontSize="11" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Cód. Caixa / Atacado" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.CodBarraCxFormatado}" FontSize="11" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="Cód. Fornecedor" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.CodFornecedorFormatado}" FontSize="11" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="6" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="NCM (Classificação)" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.NcmFormatado}" FontSize="11" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                                            <StackPanel>
+                                                <TextBlock Text="CEST" FontSize="9" FontWeight="SemiBold" Foreground="#64748B" />
+                                                <TextBlock Text="{Binding ProdutoSelecionado.CestFormatado}" FontSize="11" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Localização Física -->
+                            <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ic:SymbolIcon Grid.Column="0" Symbol="Location" FontSize="16" Foreground="#D97706" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="LOCALIZAÇÃO NO ESTOQUE" FontSize="8.5" FontWeight="Bold" Foreground="#B45309" />
+                                        <TextBlock Text="{Binding ProdutoSelecionado.LocalizacaoFormatada}" FontSize="12" FontWeight="Bold" Foreground="#78350F" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Apresentação / Embalagem -->
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource ServSicBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="APRESENTAÇÃO / EMBALAGEM" FontSize="8.5" FontWeight="Bold" Foreground="#64748B" />
+                                    <TextBlock Text="{Binding ProdutoSelecionado.ApresentacaoFormatada}" FontSize="12" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Ficha Técnica e Metadados -->
+                            <StackPanel>
+                                <TextBlock Text="Unidade de Medida" FontSize="10" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ProdutoSelecionado.Unidade}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+                                <TextBlock Text="Marca / Fabricante" FontSize="10" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ProdutoSelecionado.FabricanteFormatado}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+                                <TextBlock Text="Grupo / Setor" FontSize="10" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ProdutoSelecionado.GrupoFormatado}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+                                <TextBlock Text="Subgrupo" FontSize="10" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ProdutoSelecionado.SubGrupo}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+
+                                <TextBlock Text="Desconto Máximo Permitido" FontSize="10" Foreground="{StaticResource ServSicTextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ProdutoSelecionado.PerDescMaxFormatado}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource ServSicPrimaryBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

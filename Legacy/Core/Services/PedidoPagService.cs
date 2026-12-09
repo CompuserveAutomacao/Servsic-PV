@@ -72,15 +72,31 @@ public class PedidoPagService
         // 1. Remove pagamentos anteriores para atualização consistente
         await ExcluirPagamentosPorPedidoAsync(pedidoNum, conn, trans);
 
-        const string sqlNewCodC = @"
-            DECLARE @NewCod INT;
-            BEGIN TRY
-                EXEC NewCod_TabEst3c @NewCod OUTPUT;
-            END TRY
-            BEGIN CATCH
-                SELECT @NewCod = ISNULL(MAX(Controle), 0) + 1 FROM TabEst3C;
-            END CATCH
-            SELECT @NewCod;";
+        var listaPagamentos = pagamentos.Where(p => p.Valor > 0).ToList();
+        if (listaPagamentos.Count == 0) return;
+
+        const string sqlGerarCodigosC = @"
+            DECLARE @Codigos TABLE (Seq INT IDENTITY(1,1), Cod INT);
+            DECLARE @i INT = 0, @NewCod INT, @UltimoCod INT = 0;
+            SELECT @UltimoCod = ISNULL(MAX(Controle), 0) FROM TabEst3C;
+            WHILE @i < @Qtd
+            BEGIN
+                SET @NewCod = NULL;
+                BEGIN TRY
+                    EXEC NewCod_TabEst3c @NewCod OUTPUT;
+                END TRY
+                BEGIN CATCH
+                    SET @NewCod = NULL;
+                END CATCH
+                IF @NewCod IS NULL OR @NewCod <= @UltimoCod
+                    SET @NewCod = @UltimoCod + 1;
+                SET @UltimoCod = @NewCod;
+                INSERT INTO @Codigos (Cod) VALUES (@NewCod);
+                SET @i = @i + 1;
+            END
+            SELECT Cod FROM @Codigos ORDER BY Seq;";
+
+        var codigos = (await conn.QueryAsync<int>(sqlGerarCodigosC, new { Qtd = listaPagamentos.Count }, transaction: trans)).ToList();
 
         const string sqlInsertC = @"
             INSERT INTO TabEst3C (
@@ -97,28 +113,32 @@ public class PedidoPagService
                 @LkConta, @Conta, @NumDoc, @Divida, @VlFatura, @CAut
             );";
 
-        foreach (var pag in pagamentos.Where(p => p.Valor > 0))
+        DateTime hoje = DateTime.Today;
+        string horaAtual = DateTime.Now.ToString("HH:mm");
+        string numDocPadrao = pedidoNum.ToString();
+        if (numDocPadrao.Length > 20) numDocPadrao = numDocPadrao.Substring(0, 20);
+        decimal totalArred = Math.Round(totalPedido, 2);
+
+        for (int idx = 0; idx < listaPagamentos.Count; idx++)
         {
-            pag.Controle = await conn.ExecuteScalarAsync<int>(sqlNewCodC, transaction: trans);
+            var pag = listaPagamentos[idx];
+            pag.Controle = codigos[idx];
             pag.Pedido = pedidoNum;
             pag.Valor = Math.Round(pag.Valor, 2);
-            pag.Total = Math.Round(totalPedido, 2);
-            pag.NumDoc = pedidoNum.ToString();
-            pag.VlFatura = Math.Round(totalPedido, 2);
+            pag.Total = totalArred;
+            pag.NumDoc = numDocPadrao;
+            pag.VlFatura = totalArred;
             pag.Divida = pag.Valor;
 
-            if (pag.Data == default) pag.Data = DateTime.Today;
-            if (pag.Vencimento == default) pag.Vencimento = DateTime.Today;
-            if (string.IsNullOrEmpty(pag.Hora)) pag.Hora = DateTime.Now.ToString("HH:mm");
+            if (pag.Data == default) pag.Data = hoje;
+            if (pag.Vencimento == default) pag.Vencimento = hoje;
+            if (string.IsNullOrEmpty(pag.Hora)) pag.Hora = horaAtual;
             pag.IdEmpresa = idEmpresa > 0 ? idEmpresa : (pag.IdEmpresa > 0 ? pag.IdEmpresa : 2);
 
-            // Regra do ERP Legado: Quando pagamento for Dinheiro, grava TIPOTROCO = 'DINHEIRO'
             if (string.Equals(pag.Recebimento, "DINHEIRO", StringComparison.OrdinalIgnoreCase) || pag.LkTipo == 1)
             {
                 if (string.IsNullOrWhiteSpace(pag.TipoTroco))
-                {
                     pag.TipoTroco = "DINHEIRO";
-                }
             }
 
             if (pag.Recebimento?.Length > 40) pag.Recebimento = pag.Recebimento.Substring(0, 40);
@@ -127,11 +147,10 @@ public class PedidoPagService
             if (pag.Hora?.Length > 5) pag.Hora = pag.Hora.Substring(0, 5);
             if (pag.TipoTroco?.Length > 15) pag.TipoTroco = pag.TipoTroco.Substring(0, 15);
             if (pag.Conta?.Length > 10) pag.Conta = pag.Conta.Substring(0, 10);
-            if (pag.NumDoc?.Length > 20) pag.NumDoc = pag.NumDoc.Substring(0, 20);
             if (pag.CAut?.Length > 20) pag.CAut = pag.CAut.Substring(0, 20);
-
-            await conn.ExecuteAsync(sqlInsertC, pag, transaction: trans);
         }
+
+        await conn.ExecuteAsync(sqlInsertC, listaPagamentos, transaction: trans);
     }
 
     public async Task ExcluirPagamentosPorPedidoAsync(int pedidoNum, IDbConnection conn, IDbTransaction trans)

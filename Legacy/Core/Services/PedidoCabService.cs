@@ -14,6 +14,7 @@ namespace ServSic.Core.Services;
 /// </summary>
 public class PedidoCabService
 {
+    private static int? _cachedIdEmpresa;
     public async Task<PedidoVenda?> ObterPorIdAsync(int controle)
     {
         const string sqlHeader = @"
@@ -67,13 +68,17 @@ public class PedidoCabService
         try
         {
             using var conn = DbConnectionFactory.CreateConnection();
-            return await conn.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            var pedido = await conn.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            NormalizarTotaisLeitura(pedido);
+            return pedido;
         }
         catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 207 || ex.Message.Contains("LkEnderecoCli", StringComparison.OrdinalIgnoreCase))
         {
             await DatabaseMigrationService.ExecutarMigracaoAsync(forcar: true);
             using var connRetry = DbConnectionFactory.CreateConnection();
-            return await connRetry.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            var pedido = await connRetry.QueryFirstOrDefaultAsync<PedidoVenda>(sqlHeader, new { controle });
+            NormalizarTotaisLeitura(pedido);
+            return pedido;
         }
     }
 
@@ -125,7 +130,7 @@ public class PedidoCabService
             }
             else if (s == "V")
             {
-                filters.Add("(ta.Status = 'V' OR ISNULL(ta.Venda, 0) = 1) AND ISNULL(ta.Cancelada, 0) = 0");
+                filters.Add("ISNULL(ta.Venda, 0) = 1 AND ISNULL(ta.Cancelada, 0) = 0");
             }
             else if (s == "C")
             {
@@ -187,8 +192,28 @@ public class PedidoCabService
             WHERE {whereSql}
             ORDER BY ta.Data DESC, ta.Controle DESC";
 
-        var list = await conn.QueryAsync<PedidoVenda>(sql, parameters);
-        return list.ToList();
+        var list = (await conn.QueryAsync<PedidoVenda>(sql, parameters)).ToList();
+        foreach (var item in list)
+        {
+            NormalizarTotaisLeitura(item);
+        }
+        return list;
+    }
+
+    private static void NormalizarTotaisLeitura(PedidoVenda? pedido)
+    {
+        if (pedido == null) return;
+
+        // Padrão ERP (SUBTOTAL = 0): TabEst3A.TOTAL guarda o subtotal líquido dos itens
+        // e TabEst3A.Vlpago guarda o valor final a pagar (TOTAL - DESCONTO + ACRESCIMO).
+        if (pedido.Subtotal == 0m)
+        {
+            decimal totalFinal = pedido.VlPago > 0m
+                ? pedido.VlPago
+                : Math.Max(0m, pedido.Total - pedido.Desconto + pedido.Acrescimo);
+
+            pedido.Total = Math.Round(totalFinal, 2);
+        }
     }
 
     public async Task<int> SalvarCabecalhoAsync(PedidoVenda pedido, IDbConnection conn, IDbTransaction trans)
@@ -197,39 +222,54 @@ public class PedidoCabService
         if (string.IsNullOrWhiteSpace(pedido.HoraIni)) pedido.HoraIni = DateTime.Now.ToString("HH:mm");
         if (pedido.IdEmpresa <= 0 || pedido.IdEmpresa == 1)
         {
-            var empAtiva = await conn.ExecuteScalarAsync<int?>(
-                "SELECT TOP 1 idEmpresa FROM TabEst3A WHERE idEmpresa IS NOT NULL AND idEmpresa > 0 ORDER BY Controle DESC",
-                transaction: trans);
-            pedido.IdEmpresa = (empAtiva.HasValue && empAtiva.Value > 0) ? empAtiva.Value : 2;
+            if (!_cachedIdEmpresa.HasValue)
+            {
+                var empAtiva = await conn.ExecuteScalarAsync<int?>(
+                    "SELECT TOP 1 idEmpresa FROM TabEst3A WHERE idEmpresa IS NOT NULL AND idEmpresa > 0 ORDER BY Controle DESC",
+                    transaction: trans);
+                _cachedIdEmpresa = (empAtiva.HasValue && empAtiva.Value > 0) ? empAtiva.Value : 2;
+            }
+            pedido.IdEmpresa = _cachedIdEmpresa.Value;
         }
 
         if (pedido.LkCaixa <= 0) pedido.LkCaixa = 1;
-        if (string.IsNullOrWhiteSpace(pedido.Status) || pedido.Status == "V") pedido.Status = pedido.IsOrcamento ? "O" : "P";
-        pedido.Venda = 0; // Sempre balcão (SERVSIC PV é frente de pré-venda/orçamento)
+        if (string.IsNullOrWhiteSpace(pedido.Status)) pedido.Status = "P";
+        pedido.Status = pedido.Status.Trim().ToUpperInvariant();
+        if (pedido.Status != "O" && pedido.Status != "P" && pedido.Status != "V") pedido.Status = "P";
+        pedido.Venda = 0; // Sempre grava inicialmente com Venda = 0; sp_Venda_Finalizar efetiva Venda = 1
 
         // Regra do ERP Legado: Pré-Vendas ('P') recebem bloqueado = 3 para aguardar caixa
         pedido.Bloqueado = string.Equals(pedido.Status, "P", StringComparison.OrdinalIgnoreCase) ? 3 : 0;
         if (pedido.LkConvenio <= 0) pedido.LkConvenio = 999;
         pedido.LkTipo = 0;
 
-        // Limite de crédito do cliente
-        if (pedido.SaldoLimite <= 0 && pedido.LkCliente.HasValue && pedido.LkCliente.Value > 0)
-        {
-            var limiteCli = await conn.ExecuteScalarAsync<decimal?>(
-                "SELECT TOP 1 LimiteCred FROM TABCLI WHERE Controle = @LkCliente",
-                new { pedido.LkCliente }, transaction: trans);
-            if (limiteCli.HasValue) pedido.SaldoLimite = limiteCli.Value;
-        }
+        // Limite de crédito do cliente e comissão do vendedor em uma única consulta quando necessários
+        bool precisaLimite = pedido.SaldoLimite <= 0 && pedido.LkCliente.HasValue && pedido.LkCliente.Value > 0;
+        bool precisaComissao = pedido.LkVendedor.HasValue && pedido.LkVendedor.Value > 0;
 
-        // Cálculo exato de comissão da nota sincronizado com o percentual do vendedor na TabVend
-        if (pedido.LkVendedor.HasValue && pedido.LkVendedor.Value > 0)
+        if (precisaLimite || precisaComissao)
         {
-            var comissaoPerc = await conn.ExecuteScalarAsync<double?>(
-                "SELECT TOP 1 Comissao FROM TabVend WHERE Controle = @LkVendedor",
-                new { pedido.LkVendedor }, transaction: trans);
-            if (comissaoPerc.HasValue && comissaoPerc.Value > 0)
+            var infoCab = await conn.QueryFirstOrDefaultAsync<dynamic>(@"
+                SELECT
+                    CASE WHEN @LkCliente > 0 THEN (SELECT TOP 1 LimiteCred FROM TABCLI WHERE Controle = @LkCliente) ELSE NULL END AS LimiteCred,
+                    CASE WHEN @LkVendedor > 0 THEN (SELECT TOP 1 Comissao FROM TabVend WHERE Controle = @LkVendedor) ELSE NULL END AS Comissao;",
+                new
+                {
+                    LkCliente = precisaLimite ? pedido.LkCliente!.Value : 0,
+                    LkVendedor = precisaComissao ? pedido.LkVendedor!.Value : 0
+                }, transaction: trans);
+
+            if (infoCab != null)
             {
-                pedido.ComissaoNota = Math.Round(pedido.Total * ((decimal)comissaoPerc.Value / 100m), 5);
+                if (precisaLimite && infoCab.LimiteCred != null)
+                    pedido.SaldoLimite = Convert.ToDecimal(infoCab.LimiteCred);
+
+                if (precisaComissao && infoCab.Comissao != null)
+                {
+                    double comissaoPerc = Convert.ToDouble(infoCab.Comissao);
+                    if (comissaoPerc > 0)
+                        pedido.ComissaoNota = Math.Round(pedido.Total * ((decimal)comissaoPerc / 100m), 5);
+                }
             }
         }
 
@@ -398,17 +438,6 @@ public class PedidoCabService
                 pedido.Codigo = pedido.LkCliente.Value.ToString("D6");
             }
 
-            // Proteção contra duplicação de PK (Pedido, IdEmpresa, Controle)
-            var jaExistePK = await conn.ExecuteScalarAsync<int>(
-                "SELECT COUNT(1) FROM TabEst3A WHERE Pedido = @Pedido AND idEmpresa = @IdEmpresa AND Controle = @Controle",
-                new { pedido.Pedido, pedido.IdEmpresa, pedido.Controle }, transaction: trans);
-
-            if (jaExistePK > 0)
-            {
-                await conn.ExecuteAsync(sqlUpdateA, pedido, transaction: trans);
-                return pedido.Controle;
-            }
-
             const string sqlInsertA = @"
                 INSERT INTO TabEst3A (
                     Controle, Pedido, Codigo, Data, HoraIni, Cliente, LkCliente, Vendedor, LkVendedor,
@@ -424,7 +453,7 @@ public class PedidoCabService
                     ISNULL(@DataEntrega, GETDATE()), @LkEnderecoCli, @LkEntregador, @LkEntregaTx, @VlEntregaTx
                 );";
 
-            await conn.ExecuteAsync(sqlInsertA, pedido, transaction: trans);
+            await conn.ExecuteAsync(sqlInsertA, CriarParametrosCabecalho(pedido), transaction: trans);
         }
         else
         {
@@ -433,10 +462,34 @@ public class PedidoCabService
                 pedido.Codigo = pedido.LkCliente.Value.ToString("D6");
             }
 
-            await conn.ExecuteAsync(sqlUpdateA, pedido, transaction: trans);
+            await conn.ExecuteAsync(sqlUpdateA, CriarParametrosCabecalho(pedido), transaction: trans);
         }
 
         return pedido.Controle;
+    }
+
+    /// <summary>
+    /// Mapeia o cabeçalho em memória para o padrão exato da TabEst3A do ERP legado:
+    /// - TOTAL = soma dos totais líquidos dos itens (SUM(TabEst3B.Total))
+    /// - DESCONTO = desconto geral no pé da nota
+    /// - ACRESCIMO = acréscimo geral no pé da nota
+    /// - SUBTOTAL = 0 (não utilizado pelo ERP)
+    /// - Vlpago = valor final a pagar (TOTAL - DESCONTO + ACRESCIMO)
+    /// </summary>
+    private static DynamicParameters CriarParametrosCabecalho(PedidoVenda pedido)
+    {
+        decimal totalItens = (pedido.Itens != null && pedido.Itens.Count > 0)
+            ? Math.Round(pedido.Itens.Sum(i => i.Total), 2)
+            : Math.Round(pedido.Total + pedido.Desconto - pedido.Acrescimo, 2);
+
+        decimal vlPagoFinal = Math.Round(pedido.Total, 2);
+        pedido.VlPago = vlPagoFinal;
+
+        var p = new DynamicParameters(pedido);
+        p.Add("Total", totalItens);
+        p.Add("Subtotal", 0m);
+        p.Add("VlPago", vlPagoFinal);
+        return p;
     }
 
 

@@ -27,9 +27,19 @@ public class PedidoVenda
     public int QtdItens { get; set; } = 0;
 
     /// <summary>
-    /// Status: 'P' = Pré-Venda / Pedido de Venda (Padrão), 'O' = Orçamento, 'V' / 'F' = Venda Efetivada / Finalizada
+    /// Soma total de descontos (itens + desconto geral) para exibição em resumo/consulta.
     /// </summary>
-    public string Status { get; set; } = "P";
+    public decimal DescontoTotal => Math.Round((Itens?.Sum(i => i.Desconto) ?? 0m) + Desconto, 2);
+
+    /// <summary>
+    /// Soma total de acréscimos (itens + acréscimo geral) para exibição em resumo/consulta.
+    /// </summary>
+    public decimal AcrescimoGeral => Math.Round((Itens?.Sum(i => i.Acrescimo) ?? 0m) + Acrescimo, 2);
+
+    /// <summary>
+    /// Status: 'V' = Venda (Padrão), 'P' = Pré-Venda, 'O' = Orçamento
+    /// </summary>
+    public string Status { get; set; } = "V";
 
     /// <summary>
     /// Venda: 0 = Pré-Venda / Orçamento, 1 = Venda Finalizada
@@ -103,19 +113,20 @@ public class PedidoVenda
     public string? Nota { get; set; }
 
     public bool IsOrcamento => Status == "O";
-    public bool IsVenda => Status == "V" || Venda == 1;
+    public bool IsPreVenda => Status == "P";
+    public bool IsVenda => Status == "V" && Venda == 1;
 
     /// <summary>
-    /// Pré-vendas e orçamentos podem ser excluídos (mesmo com pagamentos).
-    /// Vendas concluídas pelo caixa jamais podem ser excluídas.
+    /// Pré-vendas, orçamentos e vendas em digitação (Venda = 0) podem ser excluídos.
+    /// Vendas concluídas (Venda = 1) jamais podem ser excluídas.
     /// </summary>
-    public bool PodeExcluir => !IsVenda;
+    public bool PodeExcluir => Venda != 1;
 
     /// <summary>
-    /// Indica se a venda/pedido já está concluída pelo caixa ou cancelada, tornando qualquer edição proibida no sistema.
-    /// Pré-vendas ('P') e Orçamentos ('O') jamais são bloqueados para edição pelo operador.
+    /// Indica se a venda/pedido já está concluída (Venda = 1) ou cancelada, tornando qualquer edição proibida no sistema.
+    /// Documentos em aberto (Venda = 0, seja 'O', 'P' ou 'V' em digitação) permanecem editáveis.
     /// </summary>
-    public bool IsConcluidaOuFechada => (Status == "V" || Venda == 1) || (Cancelada == 1 || Status == "C");
+    public bool IsConcluidaOuFechada => Venda == 1 || Cancelada == 1 || Status == "C";
 
     /// <summary>
     /// Operação / Tipo do documento conforme regra do ERP Legado:
@@ -146,9 +157,9 @@ public class PedidoVenda
         get
         {
             if (Cancelada == 1 || Status == "C") return "CANCELADA";
-            if (Status == "V" || Venda == 1) return "CONCLUIDA";
+            if (Venda == 1) return "CONCLUIDA";
 
-            bool temPagamento = (Entrada > 0 || Faturado > 0 || VlPago > 0 || (Pagamentos != null && Pagamentos.Count > 0)) && Total > 0;
+            bool temPagamento = (Entrada > 0 || Faturado > 0 || (Pagamentos != null && Pagamentos.Count > 0)) && Total > 0;
             if (temPagamento)
             {
                 return Status == "P" ? "FECHADA" : "FECHADO";

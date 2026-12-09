@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -13,6 +14,66 @@ public partial class ProdutoConsultaView : UserControl
         InitializeComponent();
     }
 
+    private void GarantirFocoQuandoCarregado(Action acao)
+    {
+        if (IsLoaded && IsVisible)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, acao);
+        }
+        else
+        {
+            void OnLoaded(object? s, RoutedEventArgs e)
+            {
+                Loaded -= OnLoaded;
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, acao);
+            }
+            Loaded += OnLoaded;
+        }
+    }
+
+    private void FocarPesquisa()
+    {
+        TxtFiltro.Focus();
+        Keyboard.Focus(TxtFiltro);
+        TxtFiltro.SelectAll();
+    }
+
+    private void FocarLinhaSelecionada()
+    {
+        if (DgdProdutos.Items.Count == 0) return;
+        if (DgdProdutos.SelectedIndex < 0) DgdProdutos.SelectedIndex = 0;
+
+        var item = DgdProdutos.SelectedItem;
+        DgdProdutos.Focus();
+        DgdProdutos.ScrollIntoView(item);
+        DgdProdutos.UpdateLayout();
+
+        if (DgdProdutos.Columns.Count > 0)
+            DgdProdutos.CurrentCell = new DataGridCellInfo(item, DgdProdutos.Columns[0]);
+
+        if (DgdProdutos.ItemContainerGenerator.ContainerFromIndex(DgdProdutos.SelectedIndex) is DataGridRow row)
+        {
+            var cell = DgdProdutos.Columns.Count > 0
+                ? DgdProdutos.Columns[0].GetCellContent(row)?.Parent as DataGridCell
+                : null;
+
+            if (cell != null)
+            {
+                cell.Focus();
+                Keyboard.Focus(cell);
+            }
+            else
+            {
+                row.Focus();
+                Keyboard.Focus(row);
+            }
+        }
+        else
+        {
+            Keyboard.Focus(DgdProdutos);
+        }
+    }
+
     public async void PrepararAbertura(string? filtroInicial = null, bool pesquisarImediato = true)
     {
         if (DataContext is not ProdutoConsultaViewModel vm) return;
@@ -20,19 +81,13 @@ public partial class ProdutoConsultaView : UserControl
         vm.FiltroTexto = filtroInicial ?? string.Empty;
         await vm.PesquisarImediatoAsync();
 
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        GarantirFocoQuandoCarregado(() =>
         {
-            if (DgdProdutos.Items.Count > 0 && pesquisarImediato)
-            {
+            if (DgdProdutos.Items.Count > 0 && DgdProdutos.SelectedIndex < 0)
                 DgdProdutos.SelectedIndex = 0;
-                DgdProdutos.Focus();
-            }
-            else
-            {
-                TxtFiltro.Focus();
-                TxtFiltro.SelectAll();
-            }
-        }));
+
+            FocarPesquisa();
+        });
     }
 
     private void TxtFiltro_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -40,7 +95,7 @@ public partial class ProdutoConsultaView : UserControl
         if (e.Key == Key.Down && DgdProdutos.Items.Count > 0)
         {
             if (DgdProdutos.SelectedIndex < 0) DgdProdutos.SelectedIndex = 0;
-            DgdProdutos.Focus();
+            FocarLinhaSelecionada();
             e.Handled = true;
         }
         else if (e.Key == Key.Enter && DataContext is ProdutoConsultaViewModel vm)
@@ -52,7 +107,28 @@ public partial class ProdutoConsultaView : UserControl
 
     private void DgdProdutos_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && DataContext is ProdutoConsultaViewModel vm)
+        if (e.Key == Key.Down && DgdProdutos.Items.Count > 0)
+        {
+            DgdProdutos.SelectedIndex = DgdProdutos.SelectedIndex < 0
+                ? 0
+                : Math.Min(DgdProdutos.SelectedIndex + 1, DgdProdutos.Items.Count - 1);
+            FocarLinhaSelecionada();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up && DgdProdutos.Items.Count > 0)
+        {
+            if (DgdProdutos.SelectedIndex <= 0)
+            {
+                FocarPesquisa();
+            }
+            else
+            {
+                DgdProdutos.SelectedIndex--;
+                FocarLinhaSelecionada();
+            }
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && DataContext is ProdutoConsultaViewModel vm)
         {
             if (vm.ConfirmarSelecaoCommand.CanExecute(null))
                 vm.ConfirmarSelecaoCommand.Execute(null);

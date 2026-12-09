@@ -44,13 +44,49 @@ public class PedidoConsultaViewModel : ViewModelBase
     public DateTimeOffset? DataInicio
     {
         get => _dataInicio;
-        set => SetProperty(ref _dataInicio, value);
+        set
+        {
+            if (SetProperty(ref _dataInicio, value))
+                OnPropertyChanged(nameof(DataInicioDate));
+        }
     }
 
     public DateTimeOffset? DataFim
     {
         get => _dataFim;
-        set => SetProperty(ref _dataFim, value);
+        set
+        {
+            if (SetProperty(ref _dataFim, value))
+                OnPropertyChanged(nameof(DataFimDate));
+        }
+    }
+
+    public DateTime? DataInicioDate
+    {
+        get => _dataInicio?.DateTime;
+        set
+        {
+            DateTimeOffset? novo = value.HasValue ? new DateTimeOffset(value.Value) : null;
+            if (DataInicio != novo)
+            {
+                DataInicio = novo;
+                _ = PesquisarAsync();
+            }
+        }
+    }
+
+    public DateTime? DataFimDate
+    {
+        get => _dataFim?.DateTime;
+        set
+        {
+            DateTimeOffset? novo = value.HasValue ? new DateTimeOffset(value.Value) : null;
+            if (DataFim != novo)
+            {
+                DataFim = novo;
+                _ = PesquisarAsync();
+            }
+        }
     }
 
     public bool IsBusy

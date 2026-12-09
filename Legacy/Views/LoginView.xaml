@@ -3,155 +3,213 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ic="clr-namespace:FluentIcons.Wpf;assembly=FluentIcons.WPF"
         Title="SERVSIC PV Legacy - Acesso ao Sistema"
-        Width="480"
-        Height="580"
+        Width="680"
+        Height="450"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
-        Background="{StaticResource ServSicBackgroundBrush}"
+        Background="#FFFFFF"
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Grid>
-        <!-- Cartão Central de Login -->
-        <Border Style="{StaticResource CardBorderStyle}"
-                Margin="28"
-                Padding="28"
-                VerticalAlignment="Center">
-            <StackPanel>
-                <!-- Cabeçalho / Marca -->
-                <Border Background="{StaticResource ServSicNavyBrush}"
-                        CornerRadius="6"
-                        Padding="16,14"
-                        Margin="0,0,0,20">
+        <!-- Container Principal ocupando a janela inteira -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="290" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- PAINEL ESQUERDO: Identidade Corporativa Navy -->
+            <Border Grid.Column="0" Padding="26,28">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+                            <GradientStop Color="#0B192C" Offset="0" />
+                            <GradientStop Color="#132A46" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                        <Image Source="/Assets/logo.png"
-                               Height="34"
-                               Stretch="Uniform"
-                               VerticalAlignment="Center"
-                               Margin="0,0,12,0" />
+                        <!-- Marca Centralizada em Destaque -->
+                        <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Border Background="#1E293B"
+                                    CornerRadius="18"
+                                    Padding="18"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,18">
+                                <Image Source="/Assets/logo.png" Height="72" Stretch="Uniform" />
+                            </Border>
 
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="SERVSIC PV"
                                        Foreground="#FFFFFF"
-                                       FontSize="18"
-                                       FontWeight="Bold" />
-                            <TextBlock Text="Pré-Venda e Orçamentos (Legacy)"
-                                       Foreground="#94A3B8"
-                                       FontSize="11" />
+                                       FontSize="30"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center" />
+
+                            <Border Background="#0284C7"
+                                    CornerRadius="5"
+                                    Padding="12,4"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,8,0,0">
+                                <TextBlock Text="VERSÃO LEGACY"
+                                           Foreground="#FFFFFF"
+                                           FontSize="11"
+                                           FontWeight="Bold" />
+                            </Border>
                         </StackPanel>
 
-                        <Button Grid.Column="2"
-                                Style="{StaticResource OutlineButtonStyle}"
-                                Padding="8"
-                                ToolTip="Configurar Conexão SQL (Servcom.dll)"
-                                Command="{Binding OpenConfigCommand}">
-                            <ic:SymbolIcon Symbol="Settings" FontSize="16" />
-                        </Button>
+                        <!-- Card Status Conexão SQL -->
+                        <Border Grid.Row="1" Background="#162235" BorderBrush="#263850" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ic:SymbolIcon Symbol="Database"
+                                               FontSize="16"
+                                               Foreground="#38BDF8"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                                    <TextBlock Text="{Binding ConnectionStatus}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding DatabaseInfo}"
+                                               FontSize="10.5"
+                                               Foreground="#94A3B8"
+                                               TextTrimming="CharacterEllipsis"
+                                               Visibility="{Binding DatabaseInfo, Converter={StaticResource StringToVis}}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource NavyButtonStyle}"
+                                            Padding="6"
+                                            Margin="0,0,4,0"
+                                            ToolTip="Atualizar usuários"
+                                            Command="{Binding RefreshUsersCommand}">
+                                        <ic:SymbolIcon Symbol="ArrowSync" FontSize="13" />
+                                    </Button>
+                                    <Button Style="{StaticResource NavyButtonStyle}"
+                                            Padding="6"
+                                            ToolTip="Configurar Conexão SQL (Servcom.dll)"
+                                            Command="{Binding OpenConfigCommand}">
+                                        <ic:SymbolIcon Symbol="Settings" FontSize="13" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
 
-                <!-- Status Conexão -->
-                <Border Background="#F1F5F9"
-                        BorderBrush="{StaticResource ServSicBorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="10,8"
-                        Margin="0,0,0,16">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ic:SymbolIcon Symbol="Database"
-                                       FontSize="16"
-                                       Foreground="{StaticResource ServSicPrimaryBrush}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,0" />
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="{Binding ConnectionStatus}"
+                <!-- PAINEL DIREITO: Formulário de Login -->
+                <Grid Grid.Column="1" Margin="26,28">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,22">
+                        <TextBlock Text="Acesso ao Sistema"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource ServSicNavyBrush}" />
+                        <TextBlock Text="Selecione o operador e informe sua senha para iniciar."
+                                   FontSize="12.5"
+                                   Foreground="{StaticResource ServSicTextSecondaryBrush}"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <!-- Usuário -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <ic:SymbolIcon Symbol="Person" FontSize="13" Foreground="{StaticResource ServSicPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Operador / Usuário"
                                        FontSize="12"
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource ServSicTextPrimaryBrush}"
-                                       TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{Binding DatabaseInfo}"
-                                       FontSize="11"
-                                       Foreground="{StaticResource ServSicTextSecondaryBrush}"
-                                       Visibility="{Binding DatabaseInfo, Converter={StaticResource StringToVis}}" />
+                                       VerticalAlignment="Center" />
                         </StackPanel>
-                        <Button Grid.Column="2"
-                                Style="{StaticResource OutlineButtonStyle}"
-                                Padding="6"
-                                ToolTip="Atualizar usuários"
-                                Command="{Binding RefreshUsersCommand}">
-                            <ic:SymbolIcon Symbol="ArrowSync" FontSize="14" />
+                        <ComboBox x:Name="CmbUsuarios"
+                                  ItemsSource="{Binding ActiveUsers}"
+                                  SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                                  DisplayMemberPath="Nome"
+                                  Height="42"
+                                  FontSize="14"
+                                  FontWeight="SemiBold"
+                                  Padding="12,6"
+                                  Margin="0,0,0,16"
+                                  KeyDown="CmbUsuarios_KeyDown" />
+
+                        <!-- Senha -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <ic:SymbolIcon Symbol="LockClosed" FontSize="13" Foreground="{StaticResource ServSicPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Senha de Acesso"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource ServSicTextPrimaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Background="#FFFFFF" Margin="0,0,0,16">
+                            <PasswordBox x:Name="TxtSenha"
+                                         Height="40"
+                                         FontSize="14"
+                                         Padding="12,6"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         VerticalContentAlignment="Center"
+                                         PasswordChanged="TxtSenha_PasswordChanged"
+                                         KeyDown="TxtSenha_KeyDown" />
+                        </Border>
+
+                        <!-- Erro -->
+                        <Border Background="#FEF2F2"
+                                BorderBrush="#FECACA"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,9"
+                                Margin="0,0,0,16"
+                                Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ic:SymbolIcon Symbol="Warning" FontSize="15" Foreground="#DC2626" VerticalAlignment="Top" Margin="0,1,8,0" />
+                                <TextBlock Text="{Binding ErrorMessage}"
+                                           Foreground="#B91C1C"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="320" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Botão Entrar -->
+                        <Button x:Name="BtnEntrar"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="44"
+                                Command="{Binding LoginCommand}"
+                                IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <ic:SymbolIcon Symbol="LockOpen" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Entrar no Sistema" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
                         </Button>
-                    </Grid>
-                </Border>
-
-                <!-- Usuário -->
-                <TextBlock Text="Operador / Usuário"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{StaticResource ServSicTextPrimaryBrush}"
-                           Margin="0,0,0,6" />
-                <ComboBox x:Name="CmbUsuarios"
-                          ItemsSource="{Binding ActiveUsers}"
-                          SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
-                          DisplayMemberPath="Nome"
-                          Height="38"
-                          FontSize="14"
-                          Padding="10,6"
-                          Margin="0,0,0,14"
-                          KeyDown="CmbUsuarios_KeyDown" />
-
-                <!-- Senha -->
-                <TextBlock Text="Senha de Acesso"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{StaticResource ServSicTextPrimaryBrush}"
-                           Margin="0,0,0,6" />
-                <PasswordBox x:Name="TxtSenha"
-                             Height="38"
-                             FontSize="14"
-                             Padding="10,6"
-                             VerticalContentAlignment="Center"
-                             Margin="0,0,0,14"
-                             PasswordChanged="TxtSenha_PasswordChanged"
-                             KeyDown="TxtSenha_KeyDown" />
-
-                <!-- Erro -->
-                <Border Background="#FEF2F2"
-                        BorderBrush="#FECACA"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="10,8"
-                        Margin="0,0,0,14"
-                        Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVis}}">
-                    <TextBlock Text="{Binding ErrorMessage}"
-                               Foreground="#B91C1C"
-                               FontSize="12"
-                               TextWrapping="Wrap" />
-                </Border>
-
-                <!-- Botão Entrar -->
-                <Button x:Name="BtnEntrar"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        Height="42"
-                        Command="{Binding LoginCommand}"
-                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvBool}}">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <ic:SymbolIcon Symbol="LockOpen" FontSize="16" Margin="0,0,8,0" />
-                        <TextBlock Text="Entrar no Sistema" FontSize="14" FontWeight="SemiBold" />
                     </StackPanel>
-                </Button>
-            </StackPanel>
-        </Border>
+
+                    <TextBlock Grid.Row="2"
+                               Text="Dica: Pressione Enter para entrar ou Esc para fechar."
+                               FontSize="11"
+                               Foreground="#94A3B8"
+                               HorizontalAlignment="Center"
+                               Margin="0,12,0,0" />
+            </Grid>
+        </Grid>
 
         <!-- Modal de Configuração do Banco (Servcom.dll) -->
         <Grid Background="#800B192C"

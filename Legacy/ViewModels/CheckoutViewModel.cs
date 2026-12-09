@@ -296,12 +296,18 @@ public class CheckoutViewModel : ViewModelBase
         ? new SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 239, 68, 68))  // Vermelho Danger
         : new SolidColorBrush(System.Windows.Media.Color.FromArgb(255, 2, 132, 199)); // Azul ServSic
 
-    public string TituloModal => Pedido?.IsOrcamento == true ? "TOTALIZAR ORÇAMENTO" : "TOTALIZAR PEDIDO DE VENDA";
-    public string SubtituloModal => Pedido?.IsOrcamento == true 
-        ? "Balcão / Orçamento - Definição do Plano de Contas" 
-        : "Balcão / Pré-Venda - Definição do Plano de Contas";
+    public string TituloModal => Pedido?.Status == "O"
+        ? "TOTALIZAR ORÇAMENTO"
+        : (Pedido?.Status == "V" ? "FINALIZAR VENDA" : "TOTALIZAR PRÉ-VENDA");
+    public string SubtituloModal => Pedido?.Status == "O"
+        ? "Balcão / Orçamento - Definição do Plano de Contas"
+        : (Pedido?.Status == "V"
+            ? "Frente de Caixa / Venda - Fechamento transacional"
+            : "Balcão / Pré-Venda - Definição do Plano de Contas");
     public string ClienteExibicao => !string.IsNullOrWhiteSpace(Pedido?.Cliente) ? Pedido.Cliente : "Consumidor / Balcão";
-    public string TextoBotaoConfirmar => Pedido?.IsOrcamento == true ? "Concluir Orçamento (F6)" : "Concluir Pedido de Venda (F6)";
+    public string TextoBotaoConfirmar => Pedido?.Status == "O"
+        ? "Concluir Orçamento (F6)"
+        : (Pedido?.Status == "V" ? "Finalizar Venda (F6)" : "Concluir Pré-Venda (F6)");
 
     // Callbacks do componente independente
     public event Action<List<FormaPagamento>>? PagamentoConfirmado;

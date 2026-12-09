@@ -60,6 +60,8 @@
                           Style="{StaticResource ModernDataGridStyle}"
                           ItemsSource="{Binding Clientes}"
                           SelectedItem="{Binding ClienteSelecionado, Mode=TwoWay}"
+                          KeyboardNavigation.DirectionalNavigation="Contained"
+                          KeyboardNavigation.TabNavigation="Once"
                           PreviewKeyDown="DgdClientes_PreviewKeyDown"
                           MouseDoubleClick="DgdClientes_MouseDoubleClick">
                     <DataGrid.Columns>

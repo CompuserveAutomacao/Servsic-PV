@@ -7,14 +7,20 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Barra de Pesquisa e Filtros -->
-        <Border Style="{StaticResource CardBorderStyle}" Grid.Row="0" Margin="0,0,0,10">
+        <!-- 1. Título isolado no topo -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
+            <ic:SymbolIcon Symbol="History" FontSize="20" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+            <TextBlock Text="Consultar Pedidos" FontSize="17" FontWeight="Bold" Foreground="{StaticResource ServSicNavyBrush}" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- 2. Card de Pesquisa -->
+        <Border Style="{StaticResource CardBorderStyle}" Grid.Row="1" Margin="0,0,0,10">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="10" />
                     <ColumnDefinition Width="Auto" />
@@ -22,41 +28,53 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
-                    <ic:SymbolIcon Symbol="History" FontSize="20" Foreground="{StaticResource ServSicPrimaryBrush}" Margin="0,0,8,0" />
-                    <TextBlock Text="Consulta de Pedidos e Orçamentos" FontSize="16" FontWeight="Bold" />
-                </StackPanel>
-
                 <TextBox x:Name="TxtFiltro"
-                         Grid.Column="1"
+                         Grid.Column="0"
                          Style="{StaticResource ModernTextBoxStyle}"
                          Height="36"
                          Text="{Binding FiltroTexto, UpdateSourceTrigger=PropertyChanged}"
                          KeyDown="TxtFiltro_KeyDown" />
 
-                <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" Height="36" Command="{Binding PesquisarCommand}" Content="Pesquisar" />
-                <Button Grid.Column="5" Style="{StaticResource OutlineButtonStyle}" Height="36" Click="BtnVoltar_Click" Content="Voltar ao Balcão (Esc)" />
+                <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Height="36" Command="{Binding PesquisarCommand}" Content="Pesquisar" />
+                <Button Grid.Column="4" Style="{StaticResource OutlineButtonStyle}" Height="36" Click="BtnVoltar_Click" Content="Voltar ao Balcão (Esc)" />
             </Grid>
         </Border>
 
-        <!-- Abas de Status -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="TODOS" Content="Todos" />
-            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="P" Content="Pré-Vendas (P)" />
-            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="O" Content="Orçamentos (O)" />
-            <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="V" Content="Vendas Concluídas (V)" />
-            <Button Style="{StaticResource OutlineButtonStyle}" Command="{Binding SelecionarAbaCommand}" CommandParameter="C" Content="Cancelados (C)" />
+        <!-- 3. Card de Filtros -->
+        <Border Style="{StaticResource CardBorderStyle}" Grid.Row="2" Padding="10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-            <TextBlock Text="{Binding Mensagem}"
-                       Margin="16,0,0,0"
-                       VerticalAlignment="Center"
-                       Foreground="{StaticResource ServSicPrimaryBrush}"
-                       FontWeight="SemiBold"
-                       Visibility="{Binding Mensagem, Converter={StaticResource StringToVis}}" />
-        </StackPanel>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="TODOS" Content="Todos" />
+                    <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="P" Content="Pré-Vendas (P)" />
+                    <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="O" Content="Orçamentos (O)" />
+                    <Button Style="{StaticResource OutlineButtonStyle}" Margin="0,0,8,0" Command="{Binding SelecionarAbaCommand}" CommandParameter="V" Content="Vendas Concluídas (V)" />
+                    <Button Style="{StaticResource OutlineButtonStyle}" Command="{Binding SelecionarAbaCommand}" CommandParameter="C" Content="Cancelados (C)" />
 
-        <!-- Grade + Detalhes -->
-        <Grid Grid.Row="2">
+                    <TextBlock Text="{Binding Mensagem}"
+                               Margin="16,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource ServSicPrimaryBrush}"
+                               FontWeight="SemiBold"
+                               Visibility="{Binding Mensagem, Converter={StaticResource StringToVis}}" />
+                </StackPanel>
+
+                <!-- Filtro de Período (Padrão: últimos 7 dias) -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Período:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource ServSicTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <DatePicker SelectedDate="{Binding DataInicioDate, Mode=TwoWay}" Width="125" VerticalContentAlignment="Center" Margin="0,0,6,0" />
+                    <TextBlock Text="até" FontSize="12" Foreground="{StaticResource ServSicTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <DatePicker SelectedDate="{Binding DataFimDate, Mode=TwoWay}" Width="125" VerticalContentAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 4. Grade + Detalhes -->
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="12" />
@@ -71,8 +89,24 @@
                           MouseDoubleClick="DgdPedidos_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Nº Pedido" Binding="{Binding Pedido}" Width="90" />
-                        <DataGridTextColumn Header="Tipo" Binding="{Binding OperacaoDescricao}" Width="110" />
-                        <DataGridTextColumn Header="Situação" Binding="{Binding SituacaoDescricao}" Width="110" />
+                        <DataGridTemplateColumn Header="Tipo" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding OperacaoBgColor}" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding OperacaoDescricao}" Foreground="{Binding OperacaoFgColor}" FontSize="11" FontWeight="Bold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Situação" Width="115">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding SituacaoBgColor}" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SituacaoDescricao}" Foreground="{Binding SituacaoFgColor}" FontSize="11" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat='dd/MM/yyyy'}" Width="95" />
                         <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente}" Width="*" />
                         <DataGridTextColumn Header="Total" Binding="{Binding Total, Converter={StaticResource CurrencyConv}}" Width="110" />
